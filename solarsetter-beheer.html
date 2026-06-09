@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SolarSetter · Beheer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#070b08; --ink-2:#0c1410; --green-wa:#25d366; --green-deep:#0b5e2e;
+    --amber:#f5a524; --red:#ff5a5f; --blue:#7cc6ec; --muted:#7d9488; --line:rgba(255,255,255,.09);
+    --display:'Bricolage Grotesque',serif; --body:'Hanken Grotesk',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--body);background:
+      radial-gradient(1100px 600px at 80% -10%,rgba(37,211,102,.09),transparent 60%),
+      radial-gradient(900px 500px at 8% 110%,rgba(245,165,36,.05),transparent 60%),
+      var(--ink);
+    color:#eafbf0;min-height:100vh;min-height:100svh;-webkit-font-smoothing:antialiased}
+  .sun{filter:drop-shadow(0 0 12px rgba(37,211,102,.5))}
+  .wordmark{font-family:var(--display);font-weight:800;letter-spacing:-.02em}
+  a{color:var(--green-wa);text-decoration:none}
+  .view{display:none}.view.show{display:block}
+  .demo-ribbon{display:block;width:fit-content;max-width:90%;margin:40px auto 20px;font-size:11.5px;font-weight:700;text-align:center;
+    color:#bcd2c4;background:rgba(12,20,16,.9);border:1px solid var(--line);padding:7px 14px;border-radius:999px}
+
+  /* ===== LOGIN ===== */
+  .auth-wrap{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px}
+  .auth-card{width:100%;max-width:400px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    border:1px solid var(--line);border-radius:22px;padding:32px 28px;box-shadow:0 40px 90px -30px rgba(0,0,0,.7)}
+  .auth-brand{display:flex;align-items:center;gap:9px;justify-content:center;margin-bottom:6px}
+  .auth-brand .wordmark{font-size:21px}
+  .pilllabel{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);
+    background:rgba(245,165,36,.14);border:1px solid rgba(245,165,36,.35);padding:3px 9px;border-radius:6px}
+  .auth-card h1{font-family:var(--display);font-weight:800;font-size:23px;text-align:center;margin-top:14px}
+  .auth-card .sub{color:var(--muted);text-align:center;font-size:13.5px;margin:6px 0 22px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  .field input{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;color:#eafbf0;font-family:var(--body);font-size:15px}
+  .field input:focus{outline:none;border-color:var(--green-wa);background:rgba(37,211,102,.06)}
+  .btn{width:100%;border:none;border-radius:12px;padding:13px;font-family:var(--body);font-weight:800;font-size:15px;cursor:pointer}
+  .btn-green{background:linear-gradient(135deg,var(--green-wa),var(--green-deep));color:#042713}
+.btn-ghost{background:rgba(255,255,255,.05);border:1px solid var(--line);color:#eafbf0}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.auth-or{text-align:center;color:var(--muted);font-size:12.5px;margin:16px 0 10px}
+.role-pick{display:flex;gap:10px;margin:6px 0 16px}
+.rolebtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(255,255,255,.04);border:1.5px solid var(--line);border-radius:14px;padding:13px 8px;cursor:pointer;color:#eafbf0;font-family:var(--body);text-align:center;transition:.15s}
+.rolebtn .ricon{font-size:20px;line-height:1}
+.rolebtn b{font-size:14px}
+.rolebtn small{font-size:10px;color:var(--muted);line-height:1.2}
+.rolebtn.active{border-color:var(--green-wa);background:rgba(37,211,102,.10)}
+.rolebtn:hover{border-color:rgba(37,211,102,.5)}
+.auth-setters{display:flex;gap:8px}
+.auth-setters .btn{padding:11px}
+
+  /* ===== PANEL ===== */
+  .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:14px 22px;background:rgba(7,11,8,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .top .wordmark{font-size:18px;display:flex;align-items:center;gap:8px}
+  .top .wordmark small{font-family:var(--body);font-weight:600;font-size:12px;color:var(--amber);background:rgba(245,165,36,.14);padding:2px 8px;border-radius:6px}
+  .top .sp{margin-left:auto}
+  .top button{font-family:var(--body);font-size:12.5px;font-weight:700;color:#cfe2d7;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:8px 13px;border-radius:999px;cursor:pointer}
+  .top button:hover{color:#fff;background:rgba(255,255,255,.12)}
+  .wrap{max-width:1060px;margin:0 auto;padding:24px 18px 90px}
+  .page-h{font-family:var(--display);font-weight:800;font-size:27px;letter-spacing:-.02em}
+  .page-sub{color:var(--muted);font-size:14px;margin-top:4px}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:18px}
+  @media(max-width:780px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:16px;padding:15px 17px}
+  .kpi .lab{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .kpi .val{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-.02em;margin-top:3px;background:linear-gradient(180deg,#fff,#bfe9cf);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .kpi .val.amber{background:linear-gradient(180deg,#fff,#ffd79a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .kpi .chg{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:3px}
+
+  .alertbar{display:none;align-items:center;gap:13px;background:linear-gradient(90deg,rgba(255,90,95,.15),rgba(245,165,36,.05));border:1.5px solid rgba(255,120,90,.5);border-left:5px solid var(--red);border-radius:14px;padding:13px 16px;margin-top:18px}
+  .alertbar.show{display:flex}
+  .alertbar .ic{width:40px;height:40px;border-radius:11px;background:rgba(255,90,95,.2);display:grid;place-items:center;font-size:20px;flex:none}
+  .alertbar b{color:#fff;font-size:14.5px} .alertbar p{font-size:12.5px;color:#e2c7bd;margin-top:1px}
+
+  .toolbar{display:flex;gap:10px;align-items:center;margin:22px 0 12px;flex-wrap:wrap}
+  .search{flex:1;min-width:200px;display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .search input{flex:1;background:none;border:none;outline:none;color:#eafbf0;font-family:var(--body);font-size:14px}
+  .search input::placeholder{color:#5d7468}
+  .filters{display:flex;gap:7px;flex-wrap:wrap}
+  .filters button{font-size:12.5px;font-weight:700;color:#bcd2c4;background:rgba(255,255,255,.05);border:1px solid var(--line);padding:8px 12px;border-radius:999px;cursor:pointer}
+  .filters button.active{background:var(--green-wa);color:#042713;border-color:transparent}
+
+  .lhead,.crow{display:grid;grid-template-columns:minmax(0,1.4fr) 132px 96px 120px 64px;gap:10px 14px;align-items:center}
+  .lhead{padding:4px 16px 10px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .crow{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:.15s}
+  .crow:hover{border-color:rgba(37,211,102,.35);background:rgba(37,211,102,.04)}
+  .crow.paused{opacity:.5}
+  .who{display:flex;align-items:center;gap:12px;min-width:0}
+  .who .av{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#042713;background:linear-gradient(140deg,var(--amber),var(--green-wa));flex:none}
+  .who .nm{font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .who .meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .plan{font-size:10px;font-weight:800;letter-spacing:.03em;padding:1px 7px;border-radius:6px;background:rgba(124,198,236,.14);color:var(--blue)}
+  .plan.pro{background:rgba(37,211,102,.16);color:var(--green-wa)}
+  .status{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;justify-self:start}
+  .status.actief{background:rgba(37,211,102,.16);color:var(--green-wa)}
+  .status.proef{background:rgba(124,198,236,.16);color:var(--blue)}
+  .status.mislukt{background:rgba(255,90,95,.15);color:#ff8a8f;border:1px solid rgba(255,90,95,.4)}
+  .status.opgezegd{background:rgba(255,255,255,.07);color:#9fb4a6;border:1px solid var(--line)}
+  .status.gepauzeerd{background:rgba(255,255,255,.07);color:#9fb4a6;border:1px solid var(--line)}
+  .conns{display:flex;gap:6px;font-size:15px}
+  .conns span{opacity:.35} .conns span.on{opacity:1}
+  .use{font-weight:700;font-size:13.5px;text-align:right;white-space:nowrap}
+  .use small{display:block;color:var(--muted);font-weight:600;font-size:11px}
+  .sw{justify-self:end;flex:none;width:46px;height:27px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid var(--line);position:relative;cursor:pointer;transition:.2s}
+  .sw::after{content:'';position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#cfe2d7;transition:.2s}
+  .sw.on{background:var(--green-wa);border-color:transparent}
+  .sw.on::after{transform:translateX(19px);background:#042713}
+  @media(max-width:720px){
+    .lhead{display:none}
+    .crow{grid-template-columns:1fr auto;gap:10px}
+    .crow .status{justify-self:end}
+    .crow .conns,.crow .use{grid-column:1/-1;justify-self:start}
+    .crow .use{text-align:left}
+    .crow .sw{grid-row:1;grid-column:2}
+  }
+
+  /* modal */
+  .ov{position:fixed;inset:0;z-index:100;background:rgba(3,6,4,.74);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
+  .ov.show{display:flex}
+  .mcard{position:relative;width:min(440px,100%);background:linear-gradient(180deg,#0d1712,#0a120d);border:1px solid var(--line);border-radius:20px;padding:22px}
+  .mclose{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#cfe2d7;font-size:18px;cursor:pointer}
+  .mhead{display:flex;align-items:center;gap:13px;padding-right:34px}
+  .mhead .av{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-weight:800;font-size:16px;color:#042713;background:linear-gradient(140deg,var(--amber),var(--green-wa))}
+  .mhead .nm{font-family:var(--display);font-weight:800;font-size:20px}
+  .mhead .mt{font-size:12.5px;color:var(--muted)}
+  .mgrid{margin-top:16px;display:flex;flex-direction:column}
+  .mr{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+  .mr:first-child{border-top:none}.mr .k{color:var(--muted)}.mr .v{font-weight:700;text-align:right}
+  .msub{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 2px}
+  .connrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+  .connrow:first-child{border-top:none}
+  .macts{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+  .mbtn{border:none;border-radius:12px;padding:12px;font-family:var(--body);font-weight:800;font-size:14px;cursor:pointer}
+  .mbtn.pause{background:rgba(255,90,95,.16);color:#ff8a8f;border:1px solid rgba(255,90,95,.4)}
+  .mbtn.activate{background:linear-gradient(135deg,var(--green-wa),var(--green-deep));color:#042713}
+  .mbtn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#eafbf0}
+  .mfield{margin-bottom:12px}
+  .mfield label{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .mfield input,.mfield select{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;color:#eafbf0;font-family:var(--body);font-size:14px}
+  .mfield input:focus,.mfield select:focus{outline:none;border-color:var(--green-wa)}
+  .mrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  /* pricing page */
+  .pcard{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+  .sec-h{font-family:var(--display);font-weight:700;font-size:18px;margin:24px 0 4px}
+  .sec-sub{font-size:13px;color:var(--muted);margin-bottom:12px}
+  .plan-edit{display:grid;grid-template-columns:1fr 150px;gap:12px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+  .plan-edit:first-child{border-top:none}
+  .plan-edit .pe-nm{font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:8px}
+  .plan-edit .pe-ds{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .prow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+  .prow:first-child{border-top:none}
+  .prow .pl{flex:1} .prow .pl b{font-weight:700;font-size:14px} .prow .pl p{font-size:12px;color:var(--muted);margin-top:2px}
+  .euro{display:inline-flex;align-items:center;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:11px;padding:0 0 0 12px;width:130px}
+  .euro span{color:var(--muted);font-weight:700;font-size:14px}
+  .euro input{width:100%;background:none;border:none;outline:none;color:#eafbf0;font-family:var(--body);font-size:15px;font-weight:700;padding:11px 12px 11px 6px}
+  .num{width:90px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;color:#eafbf0;font-family:var(--body);font-size:15px;font-weight:700;text-align:center}
+  .num:focus,.euro input:focus{outline:none}
+  .euro:focus-within,.num:focus{border-color:var(--green-wa)}
+  .save-row{margin-top:18px;display:flex;gap:12px;align-items:center}
+  .saved{color:var(--green-wa);font-weight:700;font-size:13.5px;opacity:0;transition:.3s}.saved.show{opacity:1}
+  .opv-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .opv-row:first-child{border-top:none}
+  .opv-row b{font-size:14.5px;color:#eafbf0}
+  .opv-p{font-size:12.5px;color:var(--muted);margin-top:2px;max-width:430px}
+  .opv-ctrl{font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .opv-ctrl input{background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;color:#eafbf0;font-family:var(--body);font-size:14px}
+  .opv-ctrl input[type=number]{width:64px}
+  .opv-check{display:flex;align-items:center;gap:7px;color:#eafbf0}
+
+  /* CRM kanban */
+  .board{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;align-items:flex-start}
+  .col{flex:0 0 250px;background:rgba(255,255,255,.022);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .col-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;margin-bottom:11px;padding:0 2px}
+  .col-h .dot{width:9px;height:9px;border-radius:50%}
+  .col-h .cnt{margin-left:auto;font-size:11px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.07);padding:2px 8px;border-radius:999px}
+  .pcardx{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:9px;cursor:pointer;transition:.14s}
+  .pcardx:hover{border-color:rgba(37,211,102,.4);transform:translateY(-1px)}
+  .pcardx .nm{font-weight:800;font-size:14px}
+  .pcardx .rg{font-size:12px;color:var(--muted);margin-top:1px}
+  .pcardx .ft{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+  .pcardx .val{font-weight:800;font-size:12.5px;color:var(--green-wa)}
+  .pcardx .nx{font-size:11px;color:var(--amber);font-weight:700}
+  .pcardx .nx.none{color:var(--muted)}
+  .addp{width:100%;background:rgba(255,255,255,.04);border:1px dashed var(--line);color:var(--muted);border-radius:11px;padding:9px;font-family:var(--body);font-weight:700;font-size:12.5px;cursor:pointer}
+  .addp:hover{color:#cfe2d7;border-color:rgba(37,211,102,.4)}
+  /* card modal extras */
+  .note{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:8px}
+  .note small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+  .notebox{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;color:#eafbf0;font-family:var(--body);font-size:14px;resize:vertical;min-height:60px}
+  .cmts{max-height:230px;overflow-y:auto;margin-bottom:10px}
+  .cmt{display:flex;gap:10px;margin-bottom:11px}
+  .cav{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#0b5e2e,#25d366);color:#042713;font-weight:800;font-size:12px;display:grid;place-items:center;flex-shrink:0}
+  .cb{flex:1;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:12px;border-top-left-radius:3px;padding:9px 12px}
+  .ch{display:flex;align-items:baseline;gap:8px;margin-bottom:3px}
+  .ch b{font-size:13px;font-weight:800}.ch span{font-size:11px;color:var(--muted)}
+  .ct{font-size:13.5px;line-height:1.45}
+  .notebox:focus{outline:none;border-color:var(--green-wa)}
+  .mstage{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;color:#eafbf0;font-family:var(--body);font-size:14px;font-weight:700}
+
+  /* finder */
+  .finderbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:18px 0 8px}
+  .fb-field label{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .fb-field input,.fb-field select{background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;color:#eafbf0;font-family:var(--body);font-size:14px}
+  .fb-field input:focus,.fb-field select:focus{outline:none;border-color:var(--green-wa)}
+  .frow{display:grid;grid-template-columns:26px minmax(0,1fr) 130px auto;gap:14px;align-items:center;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+  .ratesm{color:var(--amber);font-weight:700}
+  .fbtn.claim{background:rgba(245,165,36,.16);color:var(--amber);border:1px solid rgba(245,165,36,.42);font-weight:800}
+  .rowchk{width:17px;height:17px;accent-color:var(--green-wa);cursor:pointer}
+  .phcol{text-align:right}
+  .phcol .em{font-size:11.5px;color:var(--blue);font-weight:600;margin-top:3px;word-break:break-all}
+  .fbulk{display:flex;align-items:center;gap:12px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.35);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+  .fbulk b{font-size:13.5px}
+  .fhead{padding:0 16px 8px;display:flex;align-items:center;gap:10px} .selall{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:700;cursor:pointer}
+  .selall input{width:16px;height:16px;accent-color:var(--green-wa)}
+  .mailstat{font-size:11.5px;font-weight:700;margin-top:5px}
+  .phcol .mailstat{margin-top:6px;text-align:right}
+  .mailstat.sent{color:var(--muted)} .mailstat.opened{color:var(--green-wa)}
+  .fbtn.ghostsm{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);font-size:12px;padding:8px 10px}
+  .uitk{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;color:#cfe2d7;font-family:var(--body);font-size:12.5px;font-weight:700;padding:8px 9px;cursor:pointer}
+  .uitk:focus{outline:none;border-color:var(--green-wa)}
+  .frow .nm{cursor:pointer}
+  .frow .nm:hover{color:var(--green-wa)}
+  .frow.dimmed{opacity:.6}
+  .outc{display:inline-block;font-size:11.5px;font-weight:800;margin-top:5px;padding:2px 9px;border-radius:999px}
+  .outc.gehoor{background:rgba(124,198,236,.14);color:var(--blue)}
+  .outc.afwezig{background:rgba(245,165,36,.15);color:var(--amber)}
+  .outc.terug{background:rgba(245,165,36,.15);color:var(--amber)}
+  .outc.geen{background:rgba(255,90,95,.14);color:var(--red)}
+  .outx{cursor:pointer;margin-left:7px;opacity:.65;font-weight:900}
+  .outx:hover{opacity:1}
+  .arow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .arow:first-child{border-top:none}
+  .ai2{flex:1}.ai2 b{font-weight:800;font-size:14px}.ai2 p{font-size:12px;color:var(--muted);margin-top:2px}
+  .arsn{display:inline-block;font-size:11.5px;font-weight:700;color:var(--red);background:rgba(255,90,95,.12);border-radius:999px;padding:2px 9px;margin-top:5px}
+  .frow.locked{border-color:rgba(245,165,36,.45);background:rgba(245,165,36,.05)}
+  .frow .nm{font-weight:800;font-size:15px}
+  .frow .mt{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .stars{color:var(--amber);font-weight:800;font-size:13.5px}
+  .ph{font-family:ui-monospace,monospace;font-size:13.5px;font-weight:600}
+  .fact{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}
+  .fbtn{border:none;border-radius:10px;padding:9px 12px;font-family:var(--body);font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  .fbtn.call{background:var(--green-wa);color:#042713}
+  .fbtn.add{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#eafbf0}
+  .fbtn.rel{background:rgba(245,165,36,.16);color:var(--amber);border:1px solid rgba(245,165,36,.4)}
+  .fbtn[disabled]{opacity:.5;cursor:default}
+  .lockpill{font-size:12px;font-weight:800;color:var(--amber);background:rgba(245,165,36,.13);border:1px solid rgba(245,165,36,.4);padding:6px 10px;border-radius:999px;white-space:nowrap}
+  .inpipe{font-size:12px;font-weight:800;color:var(--green-wa)}
+  @media(max-width:680px){.frow{grid-template-columns:24px 1fr}.frow>div:not(.fact),.frow .phcol,.frow .fact{grid-column:2}.phcol{text-align:left}.fact{justify-content:flex-start;flex-wrap:wrap}}
+
+  /* tasks */
+  .task{display:flex;align-items:center;gap:13px;padding:14px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .task .ti{min-width:0}
+  .task:first-child{border-top:none}
+  .task .ti{flex:1} .task .ti b{font-weight:700;font-size:14.5px} .task .ti p{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .task .stg{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(124,198,236,.14);color:var(--blue);white-space:nowrap}
+  .task .done{background:var(--green-wa);color:#042713;border:none;border-radius:10px;padding:9px 13px;font-family:var(--body);font-weight:700;font-size:12.5px;cursor:pointer}
+  .fbtn.mail{background:rgba(124,198,236,.16);color:var(--blue);border:1px solid rgba(124,198,236,.4)}
+  .fbtn.book{background:var(--green-wa);color:#042713}
+  .role{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .role.admin{background:rgba(245,165,36,.15);color:var(--amber)}
+  .role.beller{background:rgba(37,211,102,.15);color:var(--green-wa)}
+  .role.setter{background:rgba(37,211,102,.15);color:var(--green-wa)}
+  /* templates */
+  .tpl{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  .tpl input,.tpl textarea{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;color:#eafbf0;font-family:var(--body);font-size:14px;margin-bottom:9px}
+  .tpl textarea{min-height:96px;resize:vertical;line-height:1.5}
+  .tpl input:focus,.tpl textarea:focus{outline:none;border-color:var(--green-wa)}
+  .tpl .tl{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+  /* crm owner bar */
+  .ownerbar{display:flex;align-items:center;gap:10px;margin:14px 0 6px;flex-wrap:wrap}
+  .ownerbar label{font-size:12.5px;color:var(--muted);font-weight:700}
+  .ownerbar select{background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;color:#eafbf0;font-family:var(--body);font-size:13.5px;font-weight:700}
+  .pcardx .own{font-size:11px;color:var(--muted);margin-top:7px;display:flex;align-items:center;gap:5px}
+  .pcardx .own b{color:#cfe2d7;font-weight:700}
+  /* agenda */
+  .daygroup{margin-bottom:18px}
+  .dayhead{font-family:var(--display);font-weight:800;font-size:15px;color:#cfe2d7;margin-bottom:8px;text-transform:capitalize}
+  .appt2{display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:9px}
+  .appt2 .time{font-family:var(--display);font-weight:800;font-size:17px;color:var(--green-wa);min-width:54px}
+  .appt2 .ai{flex:1} .appt2 .ai b{font-weight:800;font-size:14.5px} .appt2 .ai p{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .appt2 .by{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(37,211,102,.14);color:var(--green-wa);white-space:nowrap}
+  /* dashboard */
+  .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  @media(max-width:760px){.dash-grid{grid-template-columns:1fr}}
+  .dcard{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:18px;padding:18px}
+  .dcard .dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .dcard .dh b{font-family:var(--display);font-weight:700;font-size:16px}
+  .dcard .dh a{font-size:12.5px;font-weight:700;cursor:pointer}
+  .drow{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+  .drow:first-child{border-top:none}
+  .drow .t{font-family:var(--display);font-weight:800;color:var(--green-wa);min-width:46px}
+  .drow .i{flex:1}.drow .i b{font-weight:700}.drow .i p{font-size:12px;color:var(--muted)}
+  .drow .who2{font-size:11px;color:var(--muted)}
+  .pipe{display:flex;gap:8px;flex-wrap:wrap}
+  .pipe .pp{flex:1;min-width:90px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:11px}
+  .pipe .pp .n{font-family:var(--display);font-weight:800;font-size:22px}
+  .pipe .pp .l{font-size:11px;color:var(--muted);margin-top:2px}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+  @media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}}
+  .tile{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;transition:.14s}
+  .tile:hover{border-color:rgba(37,211,102,.45);transform:translateY(-2px)}
+  .tile .ic{font-size:22px}
+  .tile b{display:block;font-weight:800;font-size:14.5px;margin-top:9px}
+  .tile p{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .rolebanner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(124,198,236,.1);border:1px solid rgba(124,198,236,.4);border-radius:12px;padding:11px 15px;margin-bottom:16px;font-size:13.5px}
+  .rolebanner b{color:#eafbf0}
+  .rolebanner button{background:rgba(255,255,255,.08);border:1px solid var(--line);color:#eafbf0;border-radius:9px;padding:7px 12px;font-family:var(--body);font-weight:700;font-size:12.5px;cursor:pointer}
+  .confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+  .confetti-wrap i{position:absolute;top:-14px;border-radius:2px;animation:cfall linear forwards}
+  @keyframes cfall{to{transform:translateY(108vh) rotate(900deg);opacity:1}}
+  /* scoreboard */
+  .teambar-h{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 9px}
+  .teambar{display:flex;gap:5px;height:62px;margin-bottom:6px}
+  .seg{flex-basis:0;min-width:66px;border-radius:13px;display:flex;flex-direction:column;justify-content:center;padding:0 14px;color:#06140c;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:flex-grow .5s ease}
+  .seg-n{font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seg-p{font-weight:800;font-size:11.5px;opacity:.85;margin-top:1px}
+  .seg.meseg{box-shadow:inset 0 0 0 2.5px #fff, inset 0 1px 0 rgba(255,255,255,.35)}
+  .scrow{display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+  .scrow.me{border-color:rgba(37,211,102,.5);background:rgba(37,211,102,.07)}
+  .scrank{font-size:24px;width:42px;text-align:center;flex-shrink:0}
+  .scinfo{flex:1;min-width:0}.scinfo b{font-size:15px;font-weight:800}
+  .scbreak{font-size:12px;color:var(--muted);margin-top:2px}
+  .scbar{height:7px;background:rgba(255,255,255,.08);border-radius:999px;margin-top:9px;overflow:hidden}
+  .scbar i{display:block;height:100%;background:linear-gradient(90deg,#0b5e2e,#25d366);border-radius:999px}
+  .scpts{text-align:right;flex-shrink:0}.scpts .n{font-family:var(--display);font-weight:800;font-size:24px;color:var(--green-wa)}.scpts .l{font-size:11px;color:var(--muted)}
+  .incrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:9px}
+  .incrow input{min-width:0}
+  .incrow .it{flex:1}.incrow .it b{font-weight:700;font-size:14px}.incrow .it p{font-size:12.5px;color:var(--amber);font-weight:700;margin-top:2px}
+  .incrow input{background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;color:#eafbf0;font-family:var(--body);font-size:13.5px}
+  .incrow input:focus{outline:none;border-color:var(--green-wa)}
+  .incstrip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 14px}
+  .incstrip .il{font-size:12px;font-weight:800;color:var(--muted)}
+  .incstrip .ichip{font-size:12px;font-weight:800;color:var(--amber);background:rgba(245,165,36,.12);border:1px solid rgba(245,165,36,.32);border-radius:999px;padding:5px 11px}
+</style>
+</head>
+<body>
+
+<!-- ===== OPERATOR LOGIN ===== -->
+<section class="view show" id="login">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <svg class="sun" width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#ffd479"/><g stroke="#ffd479" stroke-width="2.1" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></g></svg>
+        <span class="wordmark">SolarSetter</span>
+      </div>
+      <div style="text-align:center"><span class="pilllabel">SolarSetter · intern</span></div>
+      <h1>Inloggen</h1>
+      <div class="sub">Kies hoe je inlogt op je SolarSetter-omgeving</div>
+      <div class="role-pick">
+        <button type="button" class="rolebtn active" id="roleAdmin" onclick="selRole('admin')"><span class="ricon">🛠️</span><b>Beheerder</b><small>Volledig overzicht &amp; instellingen</small></button>
+        <button type="button" class="rolebtn" id="roleSetter" onclick="selRole('setter')"><span class="ricon">🤝</span><b>Collega</b><small>Jouw leads &amp; afspraken</small></button>
+      </div>
+      <div class="field"><label>E-mailadres</label><input type="email" id="loginEmail" placeholder="jij@solarsetter.nl"></div>
+      <div class="field"><label>Wachtwoord</label><input type="password" id="loginPw" placeholder="••••••••"></div>
+      <button class="btn btn-green" onclick="doLogin()">Inloggen →</button>
+      <div style="text-align:center;margin-top:10px"><a onclick="forgotPwAdmin()" style="cursor:pointer;color:var(--muted);font-size:12.5px;text-decoration:none">Wachtwoord vergeten?</a></div>
+      <div style="text-align:center;margin-top:18px"><a onclick="if(window.__backUrl&&window.__backUrl.indexOf('file:')!==0){location.href=window.__backUrl;}else if(history.length>1){history.back();}else{location.href='solarsetter-demo.html';}" style="cursor:pointer;color:var(--muted);font-size:13px;text-decoration:none">‹ Terug naar de website</a></div>
+      <div style="text-align:center;margin-top:14px;color:var(--muted);font-size:11px;opacity:.7">SolarSetter beheer · build juni 2026</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== OPERATOR PANEL ===== -->
+<!-- ===== DASHBOARD / OVERZICHT ===== -->
+<section class="view" id="dashboard">
+  <div class="top">
+    <span class="wordmark"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#ffd479"/><g stroke="#ffd479" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></g></svg> SolarSetter <small>Beheer</small></span>
+    <span class="sp"></span>
+    <button id="dashNewBtn" onclick="openNew()" style="background:var(--green-wa);color:#042713;border-color:transparent;font-weight:800">+ Nieuwe klant</button>
+    <button onclick="go('login')">Uitloggen</button>
+  </div>
+  <div class="wrap" style="max-width:1060px">
+    <div id="roleBanner"></div>
+    <div class="page-h" id="dashTitle">Overzicht</div>
+    <div class="page-sub" id="dashSub">Welkom terug. Hier zie je in één oogopslag hoe je ervoor staat.</div>
+    <div class="alertbar" id="dashAlert"></div>
+    <div class="kpis" id="dashKpis"></div>
+    <div class="dash-grid">
+      <div class="dcard"><div class="dh"><b>📅 Komende afspraken</b><a onclick="go('agenda')">Naar agenda ›</a></div><div id="dashAgenda"></div></div>
+      <div class="dcard"><div class="dh"><b>📇 Sales-pijplijn</b><a onclick="go('crm')">Naar CRM ›</a></div><div class="pipe" id="dashPipe"></div></div>
+    </div>
+    <div class="dcard" id="dashIncCard" style="margin-top:14px"><div class="dh"><b>🎁 Incentives deze maand</b><a onclick="go('scoreboard')">Naar scorebord ›</a></div><div id="dashInc"></div></div>
+    <div class="sec-h">Snel naar</div>
+    <div class="tiles" id="dashTiles"></div>
+  </div>
+</section>
+
+<section class="view" id="panel">
+  <div class="top">
+    <span class="wordmark"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#ffd479"/><g stroke="#ffd479" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></g></svg> SolarSetter <small>Beheer</small></span>
+    <span class="sp"></span>
+    <button onclick="go('dashboard')">‹ Overzicht</button>
+    <button onclick="openNew()" style="background:var(--green-wa);color:#042713;border-color:transparent;font-weight:800">+ Nieuwe klant</button>
+    <button onclick="go('login')">Uitloggen</button>
+  </div>
+
+  <div class="wrap">
+    <div class="page-h">Klanten</div>
+    <div class="page-sub">Jouw afstandsbediening: zet installateurs aan of uit, bewaak abonnementen en verbruik.</div>
+
+    <div class="kpis" id="kpis"></div>
+    <div class="alertbar" id="alertBar"></div>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7d9488" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input id="search" placeholder="Zoek op klantnaam of regio…" oninput="render()">
+      </div>
+      <div class="filters" id="filters">
+        <button class="active" data-f="all">Alle</button>
+        <button data-f="actief">Actief</button>
+        <button data-f="proef">Proef</button>
+        <button data-f="mislukt">Betaling mislukt</button>
+        <button data-f="paused">Gepauzeerd</button>
+      </div>
+    </div>
+
+    <div class="lhead"><span>Klant</span><span>Abonnement</span><span>Koppelingen</span><span>Verbruik (mnd)</span><span style="justify-self:end">Aan/uit</span></div>
+    <div id="rows"></div>
+  </div>
+</section>
+
+<!-- ===== PRIJZEN & PLANNEN ===== -->
+<section class="view" id="pricing">
+  <div class="top">
+    <span class="wordmark"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#ffd479"/><g stroke="#ffd479" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></g></svg> SolarSetter <small>Beheer</small></span>
+    <span class="sp"></span>
+    <button onclick="go('dashboard')">‹ Overzicht</button>
+  </div>
+  <div class="wrap">
+    <div class="page-h">Prijzen &amp; plannen</div>
+    <div class="page-sub">Stel hier je abonnementen, doorberekening en proefperiode in. Geldt voor nieuwe klanten.</div>
+
+    <div class="sec-h">Abonnement</div>
+    <div class="sec-sub">Eén plan: een eenmalig startbedrag plus een vaste maandprijs. White-label inbegrepen. Maandelijks opzegbaar.</div>
+    <div class="pcard">
+      <div class="plan-edit">
+        <div><div class="pe-nm">SolarSetter <span class="plan">startbedrag</span></div><div class="pe-ds">Eenmalig: volledige koppeling (WhatsApp, agenda, CRM, Solvari), white-label livegang en installatie.</div></div>
+        <div class="euro"><span>€</span><input type="number" value="1850" step="50"></div>
+      </div>
+      <div class="plan-edit">
+        <div><div class="pe-nm">SolarSetter <span class="plan">vanaf · per maand</span></div><div class="pe-ds">Basisbedrag. WhatsApp + SMS, dashboard, meerdere adviseurs, team en support. Inclusief bundel berichten; verbruik daarboven via 'Verbruik &amp; doorberekening'. Maandelijks opzegbaar.</div></div>
+        <div class="euro"><span>€</span><input type="number" value="197" step="1"></div>
+      </div>
+    </div>
+
+    <div class="sec-h">Verbruik &amp; doorberekening</div>
+    <div class="sec-sub">Wat een bericht jou kost en wat je doorberekent. WhatsApp-kosten reken je door aan de klant; sms vang je in de gratis basis op.</div>
+    <div class="pcard">
+      <div class="prow"><div class="pl"><b>SMS-bericht (gratis basis)</b><p>Jouw kosten per uitgaande sms (CM.com / Bird).</p></div><div class="euro"><span>€</span><input type="text" inputmode="decimal" value="0,05"></div></div>
+      <div class="prow"><div class="pl"><b>WhatsApp utility-bericht</b><p>Bevestiging/aanvraag-template. Goedkoop, vaak gratis binnen servicevenster.</p></div><div class="euro"><span>€</span><input type="text" inputmode="decimal" value="0,03"></div></div>
+      <div class="prow"><div class="pl"><b>WhatsApp marketing-bericht</b><p>Promotioneel/re-engagement (NL ≈ €0,15).</p></div><div class="euro"><span>€</span><input type="text" inputmode="decimal" value="0,15"></div></div>
+      <div class="prow"><div class="pl"><b>BSP-marge per bericht</b><p>Opslag van je provider (360dialog/Bird) bovenop Meta.</p></div><div class="euro"><span>€</span><input type="text" inputmode="decimal" value="0,01"></div></div>
+      <div class="prow"><div class="pl"><b>Inbegrepen WhatsApp-berichten (per account)</b><p>Boven dit aantal reken je per bericht door.</p></div><input class="num" type="number" value="1500"></div>
+      <div class="prow"><div class="pl"><b>Tarief boven inbegrepen</b><p>Prijs voor de klant per extra WhatsApp-bericht.</p></div><div class="euro"><span>€</span><input type="text" inputmode="decimal" value="0,06"></div></div>
+    </div>
+
+    <div class="sec-h">Proefperiode</div>
+    <div class="sec-sub">Nieuwe klanten starten gratis. Jij draagt deze kosten, dus houd 'm beperkt.</div>
+    <div class="pcard">
+      <div class="prow"><div class="pl"><b>Gratis leads tijdens proef</b><p>Bovengrens om je risico te beperken.</p></div><input class="num" type="number" value="50"></div>
+      <div class="prow"><div class="pl"><b>Duur proefperiode (dagen)</b><p>Daarna automatisch over op betaald (of pauzeren).</p></div><input class="num" type="number" value="14"></div>
+      <div class="prow"><div class="pl"><b>Kanaal tijdens proef</b><p>Sms of utility houdt jouw proefkosten minimaal.</p></div>
+        <select class="num" style="width:auto;text-align:left"><option>SMS (goedkoopst)</option><option>WhatsApp utility</option><option>WhatsApp marketing</option></select></div>
+    </div>
+
+    <div class="save-row"><button class="btn-sm green" onclick="saveFlash(this)">Opslaan</button><span class="saved">Opgeslagen ✓</span></div>
+  </div>
+</section>
+
+<!-- ===== CRM ===== -->
+<section class="view" id="crm">
+  <div class="top">
+    <span class="wordmark"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#ffd479"/><g stroke="#ffd479" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></g></svg> SolarSetter <small>Beheer</small></span>
+    <span class="sp"></span>
+    <button onclick="openProspect()" style="background:var(--green-wa);color:#042713;border-color:transparent;font-weight:800">+ Prospect</button>
+    <button onclick="go('dashboard')">‹ Overzicht</button>
+  </div>
+  <div class="wrap" style="max-width:1180px">
+    <div class="page-h">CRM · verkooppijplijn</div>
+    <div class="page-sub">Simpele pijplijn voor je setters: te benaderen → demo-mail gestuurd → afspraak ingepland. Het doel is een technische afspraak in de agenda van admin.</div>
+    <div class="ownerbar" id="crmOwnerBar"></div>
+    <div class="board" id="board"></div>
+  </div>
+</section>
+
+<!-- ===== PROSPECTS VINDEN (Google) ===== -->
+<section class="view" id="finder">
+  <div class="top">
+    <span class="wordmark"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#ffd479"/><g stroke="#ffd479" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></g></svg> SolarSetter <small>Beheer</small></span>
+    <span class="sp"></span>
+    <button onclick="go('dashboard')">‹ Overzicht</button>
+  </div>
+  <div class="wrap" style="max-width:1060px">
+    <div class="page-h">Prospects vinden via Google</div>
+    <div class="page-sub">Zoek zonnepanelen-bedrijven in heel Nederland, met telefoonnummer, e-mail en Google-reviews. Stuur de <b>demo-mail</b> en plan een <b>technische afspraak</b> in de agenda van admin. Klik "Oppakken" om een prospect 10 minuten te claimen, zodat je team niet dubbel werkt.</div>
+    <div class="teambar-h">🏆 Teamvoortgang deze maand</div>
+    <div class="teambar" id="finderTeamBar"></div>
+    <div class="incstrip" id="finderInc"></div>
+    <div class="finderbar">
+      <div class="fb-field"><label>Branche</label><input id="fQuery" value="zonnepanelen-installateurs" style="width:220px"></div>
+      <div class="fb-field"><label>Locatie</label><input id="fLoc" value="Breda" style="width:150px"></div>
+      <div class="fb-field"><label>Straal</label><select id="fRadius" onchange="renderFinder()"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="15">15 km</option></select></div>
+      <button class="btn-sm green" style="padding:11px 18px" onclick="doSearch()">Zoeken</button>
+    </div>
+    <div class="page-sub" id="fCount" style="margin:6px 0 10px"></div>
+    <div id="fBulk" class="fbulk" style="display:none"></div>
+    <div class="fhead"><label class="selall"><input type="checkbox" id="selAll" onclick="selectAll(this.checked)"> Alles in deze straal selecteren</label><span class="sp"></span><button class="fbtn add" id="archBtn" onclick="openArchive()">📦 Archief (0)</button></div>
+    <div id="fRows"></div>
+  </div>
+</section>
+
+<!-- ===== TAKEN ===== -->
+<section class="view" id="tasks">
+  <div class="top">
+    <span class="wordmark"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#ffd479"/><g stroke="#ffd479" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></g></svg> SolarSetter <small>Beheer</small></span>
+    <span class="sp"></span>
+    <button onclick="go('dashboard')">‹ Overzicht</button>
+  </div>
+  <div class="wrap" style="max-width:760px">
+    <div class="page-h">Taken &amp; opvolging</div>
+    <div class="page-sub">Alle volgende acties uit je pijplijn op één rij. Afvinken haalt ze van de lijst.</div>
+    <div class="card pad" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input id="tkText" placeholder="Nieuwe taak voor jezelf of een teamlid…" style="flex:1;min-width:180px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;color:#eafbf0;font-family:var(--body);font-size:14px">
+      <select id="tkWho" class="mstage" style="width:auto"></select>
+      <button class="btn-sm green" onclick="addTask()">+ Taak</button>
+    </div>
+    <div class="card pad" id="taskList" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- ===== TEAM ===== -->
+<section class="view" id="team">
+  <div class="top">
+    <span class="wordmark"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#ffd479"/><g stroke="#ffd479" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></g></svg> SolarSetter <small>Beheer</small></span>
+    <span class="sp"></span>
+    <button onclick="go('dashboard')">‹ Overzicht</button>
+  </div>
+  <div class="wrap" style="max-width:760px">
+    <div class="page-h">Team</div>
+    <div class="page-sub">Voeg setters toe. Een setter mailt de demo en boekt technische afspraken in jouw agenda; jij als admin ziet alle pijplijnen.</div>
+    <div class="card pad" id="memberList" style="margin-top:18px"></div>
+    <div class="sec-h">Teamlid uitnodigen</div>
+    <div class="card pad">
+      <div class="invite" style="display:flex;gap:9px;flex-wrap:wrap">
+        <input id="mName" placeholder="Naam" style="flex:1;min-width:140px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;color:#eafbf0;font-family:var(--body);font-size:14px">
+        <input id="mEmail" type="email" placeholder="e-mail" style="flex:1;min-width:160px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;color:#eafbf0;font-family:var(--body);font-size:14px">
+        <select id="mRole" class="mstage" style="width:auto"><option value="setter">Setter (mailen + afspraken)</option><option value="admin">Admin</option></select>
+        <button class="btn-sm green" onclick="addMember()">Uitnodigen →</button>
+      </div>
+      <div id="inviteMsg" style="display:none;font-size:12.5px;color:#25d366;margin-top:10px"></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:8px">Het teamlid krijgt een uitnodiging per e-mail en maakt daarmee zelf een account aan met een eigen wachtwoord. Tot die tijd staat het lid op "Uitgenodigd".</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TEMPLATES ===== -->
+<section class="view" id="templates">
+  <div class="top">
+    <span class="wordmark"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#ffd479"/><g stroke="#ffd479" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></g></svg> SolarSetter <small>Beheer</small></span>
+    <span class="sp"></span>
+    <button onclick="go('dashboard')">‹ Overzicht</button>
+  </div>
+  <div class="wrap" style="max-width:760px">
+    <div class="page-h">E-mailtemplates</div>
+    <div class="page-sub">Stel je vaste mails op. Het team mailt prospects met één klik, verzonden via CM, met je Gmail als afzender (geen losse inbox). Gebruik <b>{bedrijf}</b> en <b>{plaats}</b> als invelden.</div>
+    <div id="tplList" style="margin-top:18px"></div>
+    <button class="addp" style="margin-top:6px" onclick="addTemplate()">+ Nieuwe template</button>
+  </div>
+</section>
+
+<!-- ===== AGENDA ===== -->
+<section class="view" id="agenda">
+  <div class="top">
+    <span class="wordmark"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#ffd479"/><g stroke="#ffd479" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></g></svg> SolarSetter <small>Beheer</small></span>
+    <span class="sp"></span>
+    <button onclick="go('dashboard')">‹ Overzicht</button>
+  </div>
+  <div class="wrap" style="max-width:760px">
+    <div class="page-h">Agenda · ingeplande demo's</div>
+    <div class="page-sub">De technische afspraken die je setters boeken, komen hier in jouw agenda terecht.</div>
+    <div id="agendaList" style="margin-top:18px"></div>
+  </div>
+</section>
+
+<!-- ===== SCOREBORD ===== -->
+<section class="view" id="scoreboard">
+  <div class="top">
+    <span class="wordmark"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#ffd479"/><g stroke="#ffd479" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></g></svg> SolarSetter <small>Beheer</small></span>
+    <span class="sp"></span>
+    <button onclick="go('dashboard')">‹ Overzicht</button>
+  </div>
+  <div class="wrap" style="max-width:760px">
+    <div class="page-h">🏆 Scorebord</div>
+    <div class="page-sub" id="scoreSub">Wie boekt de meeste technische afspraken? Punten: 10 per afspraak, 2 per verzonden demo-mail.</div>
+    <div class="teambar-h">Teamvoortgang deze maand</div>
+    <div class="teambar" id="scoreBar"></div>
+    <div id="scoreList" style="margin-top:18px"></div>
+    <div class="sec-h" id="incHead">🎁 Incentives</div>
+    <div id="incList"></div>
+    <div id="incAdmin"></div>
+  </div>
+</section>
+
+<section class="view" id="opvolging">
+  <div class="top">
+    <span class="wordmark"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#ffd479"/><g stroke="#ffd479" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></g></svg> SolarSetter <small>Beheer</small></span>
+    <span class="sp"></span>
+    <button onclick="go('dashboard')">‹ Overzicht</button>
+  </div>
+  <div class="wrap" style="max-width:760px">
+    <div class="page-h">Opvolging &amp; herinneringen</div>
+    <div class="page-sub">Wanneer stuurt de assistent een herinnering, en wanneer springt een lead op ‘geen reactie’? Deze regels gelden voor WhatsApp en sms.</div>
+    <div class="card pad" style="margin-top:18px">
+      <div class="opv-row"><div><b>1e herinnering</b><p class="opv-p">Nadat de klant voor het laatst iets liet horen.</p></div><div class="opv-ctrl">na <input type="number" id="ovR1" value="5" min="1" max="48"> uur</div></div>
+      <div class="opv-row"><div><b>2e herinnering</b><p class="opv-p">De volgende ochtend, als het dan nog stil is.</p></div><div class="opv-ctrl">om <input type="time" id="ovR2" value="08:30"></div></div>
+      <div class="opv-row"><div><b>Status → ‘geen reactie’</b><p class="opv-p">Zonder reactie van de klant, gemeten vanaf zijn laatste bericht.</p></div><div class="opv-ctrl">na <input type="number" id="ovGeen" value="24" min="1" max="168"> uur</div></div>
+      <div class="opv-row"><div><b>Stille uren</b><p class="opv-p">Geen automatische berichten; een herinnering schuift naar het eerstvolgende geschikte moment.</p></div><div class="opv-ctrl">van <input type="time" id="ovQs" value="21:30"> tot <input type="time" id="ovQe" value="07:30"></div></div>
+      <div class="opv-row"><div><b>Weekend</b><p class="opv-p">In het weekend geen automatische herinneringen sturen.</p></div><div class="opv-ctrl"><label class="opv-check"><input type="checkbox" id="ovWeekend" checked> aan</label></div></div>
+      <div class="opv-row"><div><b>Persoonlijke aanhef</b><p class="opv-p">Het eerste en het laatste bericht zijn persoonlijk met de voornaam.</p></div><div class="opv-ctrl"><label class="opv-check"><input type="checkbox" id="ovName" checked> aan</label></div></div>
+      <div class="opv-row"><div><b>Knoppen in de herinnering</b><p class="opv-p">‘Plan afspraak in’ (start de kwalificatie) en ‘Ik word liever gebeld’.</p></div><div class="opv-ctrl"><label class="opv-check"><input type="checkbox" id="ovBtns" checked> aan</label></div></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:16px"><button class="btn-sm green" onclick="saveOpvolg()">Opslaan</button><span class="saved" id="ovSaved">✓ opgeslagen</span></div>
+    </div>
+    <div class="page-sub" style="margin-top:14px">Deze waarden koppelen we straks aan de WhatsApp-Business-koppeling; je kunt ze later ook per klant bijstellen.</div>
+  </div>
+</section>
+<div class="ov" id="modal" onclick="if(event.target===this)closeM()"></div>
+<div class="demo-ribbon">Prototype · in productie gekoppeld aan Stripe / Mollie + je backend</div>
+
+<script>
+  const PRICE={SolarSetter:197};const SETUP=1850;
+  const clients=[
+    {id:'c1',name:'Zonnewereld',region:'West-Brabant',plan:'SolarSetter',billing:'actief',enabled:true,solvari:true,channel:'whatsapp',msgs:1240,leads:86,since:'2 min'},
+    {id:'c2',name:'ZonniQ',region:'Utrecht',plan:'SolarSetter',billing:'actief',enabled:true,solvari:true,channel:'whatsapp',msgs:2110,leads:140,since:'5 min'},
+    {id:'c3',name:'Zonkracht BV',region:'Noord-Holland',plan:'SolarSetter',billing:'actief',enabled:true,solvari:true,channel:'sms',msgs:540,leads:41,since:'18 min'},
+    {id:'c4',name:'SolarMax Nederland',region:'Zuid-Holland',plan:'SolarSetter',billing:'proef',enabled:true,solvari:true,channel:'whatsapp',msgs:120,leads:12,since:'1 u',trial:9},
+    {id:'c5',name:'GroenDak Installatie',region:'Limburg',plan:'SolarSetter',billing:'mislukt',enabled:true,solvari:true,channel:'sms',msgs:980,leads:63,since:'3 u'},
+    {id:'c6',name:'DakStroom',region:'Gelderland',plan:'SolarSetter',billing:'opgezegd',enabled:true,solvari:true,channel:'sms',msgs:300,leads:20,since:'1 dag'},
+    {id:'c7',name:'EcoZon Friesland',region:'Friesland',plan:'SolarSetter',billing:'gepauzeerd',enabled:false,solvari:false,channel:'sms',msgs:0,leads:0,since:'2 dagen'},
+  ];
+  let filter='all';
+  const SLAB={actief:'Actief',proef:'Proef',mislukt:'Betaling mislukt',opgezegd:'Opgezegd',gepauzeerd:'Gepauzeerd'};
+
+  function showView(id){if(id==='login'){currentUser=adminMember();crmOwner='all';setterSession=false;}document.querySelectorAll('.view').forEach(function(v){v.classList.remove('show');});document.getElementById(id).classList.add('show');window.scrollTo(0,0);if(id==='dashboard')renderDashboard();if(id==='panel')render();if(id==='crm')renderCRM();if(id==='finder'){renderFinder();renderTeamBar('finderTeamBar');document.getElementById('finderInc').innerHTML=incentiveStrip();}if(id==='tasks')renderTasks();if(id==='team')renderTeam();if(id==='templates')renderTemplates();if(id==='agenda')renderAgenda();if(id==='scoreboard')renderScore();}
+  function go(id){showView(id);try{var hash='#'+id;if(location.hash!==hash)history.pushState({n:id},'',hash);}catch(e){}}
+  window.addEventListener('popstate',function(e){if(e.state&&e.state.n)showView(e.state.n);});
+  function initials(s){return s.split(' ').map(function(w){return w[0];}).slice(0,2).join('').toUpperCase();}
+  function statusOf(c){return c.enabled?c.billing:'gepauzeerd';}
+
+  function render(){
+    const q=(document.getElementById('search').value||'').toLowerCase();
+    // KPIs
+    const live=clients.filter(function(c){return c.enabled && (c.billing==='actief'||c.billing==='proef');}).length;
+    const mrr=clients.filter(function(c){return c.enabled && c.billing==='actief';}).reduce(function(s,c){return s+PRICE[c.plan];},0);
+    const msgs=clients.reduce(function(s,c){return s+c.msgs;},0);
+    const attention=clients.filter(function(c){return c.billing==='mislukt'||c.billing==='opgezegd';}).length;
+    document.getElementById('kpis').innerHTML=
+      kpi('Actieve klanten',live,'live & verbonden')+
+      kpi('Maandomzet (MRR)','€'+mrr.toLocaleString('nl-NL'),'uit actieve abonnementen','amber')+
+      kpi('Berichten deze maand',msgs.toLocaleString('nl-NL'),'sms + WhatsApp')+
+      kpi('Aandacht nodig',attention,'betaling / opzegging','amber');
+    // alert
+    const fail=clients.filter(function(c){return c.billing==='mislukt';});
+    const ab=document.getElementById('alertBar');
+    if(fail.length){ab.classList.add('show');ab.innerHTML='<div class="ic">⚠️</div><div><b>'+fail.length+' klant'+(fail.length>1?'en':'')+' met een mislukte betaling</b><p>'+fail.map(function(c){return c.name;}).join(', ')+'. Neem contact op of pauzeer het account.</p></div>';}
+    else{ab.classList.remove('show');ab.innerHTML='';}
+    // rows
+    let list=clients.filter(function(c){
+      if(filter==='paused' && c.enabled) return false;
+      if(filter!=='all' && filter!=='paused' && statusOf(c)!==filter) return false;
+      if(q && (c.name.toLowerCase().indexOf(q)<0 && c.region.toLowerCase().indexOf(q)<0)) return false;
+      return true;
+    });
+    document.getElementById('rows').innerHTML = list.map(rowHTML).join('') || '<div style="color:var(--muted);padding:18px 4px">Geen klanten in dit filter.</div>';
+  }
+  function kpi(lab,val,chg,cls){return '<div class="kpi"><div class="lab">'+lab+'</div><div class="val '+(cls||'')+'">'+val+'</div><div class="chg">'+chg+'</div></div>';}
+  function rowHTML(c){
+    const st=statusOf(c);
+    const chTitle=c.channel==='whatsapp'?'WhatsApp':'SMS';
+    const ch=c.channel==='whatsapp'?'💬':'📱';
+    return '<div class="crow'+(c.enabled?'':' paused')+'" onclick="openM(\''+c.id+'\')">'+
+      '<div class="who"><span class="av">'+initials(c.name)+'</span><div><div class="nm">'+c.name+' <span class="plan">€197/mnd</span></div>'+
+        '<div class="meta">'+c.region+' · laatste lead '+c.since+'</div></div></div>'+
+      '<span class="status '+st+'">'+SLAB[st]+(st==='proef'&&c.trial?' ('+c.trial+'d)':'')+'</span>'+
+      '<div class="conns"><span class="'+(c.solvari?'on':'')+'" title="Solvari">🔗</span><span class="on" title="'+chTitle+'">'+ch+'</span></div>'+
+      '<div class="use">'+c.leads+' leads<small>'+c.msgs.toLocaleString('nl-NL')+' berichten</small></div>'+
+      '<div class="sw'+(c.enabled?' on':'')+'" onclick="event.stopPropagation();toggle(\''+c.id+'\')"></div>'+
+    '</div>';
+  }
+  function toggle(id){const c=clients.find(function(x){return x.id===id;});c.enabled=!c.enabled;if(!c.enabled&&c.billing!=='opgezegd'){/* keep billing */}render();}
+  function openM(id){
+    const c=clients.find(function(x){return x.id===id;});const st=statusOf(c);
+    const m=document.getElementById('modal');
+    const actBtn=c.enabled
+      ? '<button class="mbtn pause" onclick="toggle(\''+c.id+'\');openM(\''+c.id+'\')">⏸ Pauzeer dit account</button>'
+      : '<button class="mbtn activate" onclick="toggle(\''+c.id+'\');openM(\''+c.id+'\')">▶ Activeer dit account</button>';
+    m.innerHTML='<div class="mcard">'+
+      '<button class="mclose" onclick="closeM()">×</button>'+
+      '<div class="mhead"><span class="av">'+initials(c.name)+'</span><div><div class="nm">'+c.name+'</div><div class="mt">'+c.region+' · SolarSetter-abonnement</div></div></div>'+
+      '<div class="mgrid">'+
+        mr('Status',SLAB[st])+
+        (c.billing==='proef'?mr('Proefperiode','Nog '+(c.trial||0)+' dagen · stopt automatisch op '+trialEnd(c.trial)):'')+
+        mr('Abonnement','€'+PRICE[c.plan]+' / mnd · €'+SETUP.toLocaleString('nl-NL')+' eenmalig')+
+        mr('Leads deze maand',c.leads+'')+
+        mr('Berichten deze maand',c.msgs.toLocaleString('nl-NL'))+
+      '</div>'+
+      '<div class="msub">Koppelingen · op afstand in- of uitschakelen voor deze klant</div>'+
+      '<div>'+connRows(c)+'</div>'+
+      '<div class="macts">'+actBtn+
+        '<button class="mbtn ghost" onclick="openEdit(\''+c.id+'\')">✎ Gegevens bewerken</button>'+
+      '</div>'+
+      (c.billing==='proef'?'<div style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:10px">⏳ Na de proef van 14 dagen stopt het lidmaatschap automatisch, zet om naar betaald, anders pauzeert het account vanzelf.</div>':'')+
+      '</div>';
+    m.classList.add('show');
+  }
+  function trialEnd(days){var d=new Date(Date.now()+(days||0)*86400000);return d.toLocaleDateString('nl-NL',{day:'numeric',month:'long'});}
+  function mr(k,v){return '<div class="mr"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';}
+  function closeM(){document.getElementById('modal').classList.remove('show');}
+  function saveFlash(btn){var s=btn.parentElement.querySelector('.saved');s.classList.add('show');setTimeout(function(){s.classList.remove('show');},1800);}
+
+  function openNew(){
+    const m=document.getElementById('modal');
+    m.innerHTML='<div class="mcard">'+
+      '<button class="mclose" onclick="closeM()">×</button>'+
+      '<div class="mhead"><span class="av">+</span><div><div class="nm">Nieuwe klant</div><div class="mt">Maak een account aan en stuur een uitnodiging</div></div></div>'+
+      '<div style="margin-top:16px">'+
+        '<div class="mfield"><label>Bedrijfsnaam</label><input id="nName" placeholder="bv. Het Zonnetje"></div>'+
+        '<div class="mfield"><label>E-mailadres eigenaar</label><input id="nEmail" type="email" placeholder="info@hetzonnetje.nl"></div>'+
+        '<div class="mfield"><label>Regio</label><input id="nRegion" placeholder="bv. Noord-Brabant"></div>'+
+        '<div class="mrow2">'+
+          '<div class="mfield"><label>Abonnement</label><input value="SolarSetter · €1.850 + €197/mnd" disabled></div>'+
+          '<div class="mfield"><label>Kanaal</label><select id="nChannel"><option value="sms">SMS (gratis basis)</option><option value="whatsapp">WhatsApp</option></select></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="macts"><button class="mbtn activate" onclick="createClient()">Account aanmaken &amp; uitnodigen</button>'+
+        '<button class="mbtn ghost" onclick="closeM()">Annuleren</button></div>'+
+      '<div style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:10px">Start als 14-daagse proef · de klant koppelt zelf Solvari en zijn kanaal</div>'+
+    '</div>';
+    m.classList.add('show');
+    setTimeout(function(){document.getElementById('nName').focus();},50);
+  }
+  function createClient(){
+    const name=(document.getElementById('nName').value||'').trim();
+    if(!name){document.getElementById('nName').focus();return;}
+    clients.unshift({
+      id:'c'+(Date.now()),name:name,region:(document.getElementById('nRegion').value||'—').trim(),
+      plan:'SolarSetter',billing:'proef',enabled:true,
+      solvari:false,channel:document.getElementById('nChannel').value,msgs:0,leads:0,since:'zojuist',trial:14
+    });
+    filter='all';
+    [].forEach.call(document.querySelectorAll('#filters button'),function(b){b.classList.toggle('active',b.dataset.f==='all');});
+    closeM(); render(); window.scrollTo(0,0);
+  }
+
+  // ===== CRM =====
+  const STAGES=[
+    {k:'todo',t:'Te benaderen',c:'#7cc6ec'},
+    {k:'mailed',t:'Demo-mail gestuurd',c:'#f5a524'},
+    {k:'booked',t:'Afspraak ingepland',c:'#25d366'},
+    {k:'lost',t:'Geen interesse',c:'#ff5a5f'},
+  ];
+  let deals=[
+    {id:'d1',name:'Het Zonnetje',contact:'Mevr. de Wit',region:'Zeeland',plan:'SolarSetter',value:197,stage:'todo',next:'Demo-mail sturen',owner:'Tom',notes:[{t:'Via Google gevonden in Zeeland.',w:'2 dagen geleden · Tom'}]},
+    {id:'d2',name:'Solar Twente',contact:'Dhr. Bekker',region:'Oost-Nederland',plan:'SolarSetter',value:197,stage:'mailed',next:'',owner:'Lisa',mailSent:Date.now()-7200000,mailOpened:Date.now()-5400000,notes:[{t:'Demo-mail verstuurd via CM.',w:'gisteren · Lisa'}]},
+    {id:'d3',name:'ZonGarant BV',contact:'Dhr. Yilmaz',region:'Noord-Holland',plan:'SolarSetter',value:197,stage:'mailed',next:'',owner:'Tom',mailSent:Date.now()-10800000,mailOpened:null,notes:[{t:'Demo-mail verstuurd, wacht op reactie.',w:'2 u geleden · Tom'}]},
+    {id:'d4',name:'SolarMax Nederland',contact:'Mevr. Janssen',region:'Zuid-Holland',plan:'SolarSetter',value:197,stage:'booked',next:'',owner:'Lisa',mailSent:Date.now()-90000000,mailOpened:Date.now()-86000000,notes:[{t:'Afspraak ingepland in agenda admin.',w:'1 dag geleden · Lisa'}]},
+    {id:'d5',name:'Zonnewereld',contact:'Jan de Boer',region:'West-Brabant',plan:'SolarSetter',value:197,stage:'booked',next:'',owner:'Sara (admin)',notes:[]},
+    {id:'d6',name:'ZonniQ',contact:'Mevr. Postma',region:'Utrecht',plan:'SolarSetter',value:197,stage:'booked',next:'',owner:'Tom',notes:[]},
+    {id:'d7',name:'DakStroom',contact:'Dhr. Mulder',region:'Gelderland',plan:'SolarSetter',value:197,stage:'lost',next:'',owner:'Lisa',notes:[{t:'Geen interesse: te weinig leads in hun regio.',w:'1 week geleden · Lisa'}]},
+    {id:'d8',name:'Zonbaas',contact:'Dhr. Klaassen',region:'Limburg',plan:'SolarSetter',value:197,stage:'booked',next:'',owner:'Noah',mailSent:Date.now()-50000000,mailOpened:Date.now()-48000000,notes:[{t:'Afspraak ingepland.',w:'gisteren · Noah'}]},
+    {id:'d9',name:'Helios Zon',contact:'Mevr. Smit',region:'Limburg',plan:'SolarSetter',value:197,stage:'mailed',next:'Opvolgen',owner:'Noah',mailSent:Date.now()-3600000,mailOpened:null,notes:[{t:'Demo-mail verstuurd.',w:'1 u geleden · Noah'}]},
+  ];
+  let appointments=[
+    {id:'a1',company:'SolarMax Nederland',contact:'Mevr. Janssen',setter:'Lisa',date:'2026-06-09',time:'10:30',notes:'Technische demo + uitleg WhatsApp-pakket'},
+    {id:'a2',company:'ZonniQ',contact:'Mevr. Postma',setter:'Tom',date:'2026-06-10',time:'14:00',notes:'Technische demo'},
+    {id:'a3',company:'Zonnewereld',contact:'Jan de Boer',setter:'Sara (admin)',date:'2026-06-08',time:'16:00',notes:'Vervolgafspraak'},
+    {id:'a4',company:'Zonbaas',contact:'Dhr. Klaassen',setter:'Noah',date:'2026-06-09',time:'13:00',notes:'Technische demo'},
+  ];
+  let crmOwner='all';
+  function setCrmOwner(v){crmOwner=v;renderCRM();}
+  function renderCRM(){
+    if(!isAdmin()) crmOwner=currentUser.name;
+    if(isAdmin()){
+      var ownerOpts='<option value="all">Iedereen</option>'+members.map(function(m){return '<option value="'+m.name+'"'+(m.name===crmOwner?' selected':'')+'>'+m.name+'</option>';}).join('');
+      document.getElementById('crmOwnerBar').innerHTML='<label>Pijplijn van:</label><select onchange="setCrmOwner(this.value)">'+ownerOpts+'</select>'+
+        '<span style="font-size:12px;color:var(--muted)">Als admin zie je elk teamlid; een setter ziet alleen z\'n eigen lijst.</span>';
+    } else {
+      document.getElementById('crmOwnerBar').innerHTML='<label>Jouw pijplijn,</label> <b style="font-size:13px">'+currentUser.name+'</b>';
+    }
+    var dl=deals.filter(function(d){return crmOwner==='all'||d.owner===crmOwner;});
+    document.getElementById('board').innerHTML=STAGES.map(function(s){
+      const cards=dl.filter(function(d){return d.stage===s.k;});
+      return '<div class="col"><div class="col-h"><span class="dot" style="background:'+s.c+'"></span>'+s.t+
+        '<span class="cnt">'+cards.length+'</span></div>'+
+        cards.map(cardHTML).join('')+
+        '<button class="addp" onclick="openProspect(\''+s.k+'\')">+ toevoegen</button></div>';
+    }).join('');
+  }
+  function cardHTML(d){
+    const nx=d.next?'<span class="nx">⏰ '+d.next+'</span>':'<span class="nx none">—</span>';
+    return '<div class="pcardx" onclick="openCard(\''+d.id+'\')"><div class="nm">'+d.name+'</div>'+
+      '<div class="rg">'+d.contact+' · '+d.region+'</div>'+
+      '<div class="ft"><span class="val">€'+d.value+'/mnd</span>'+nx+'</div>'+
+      '<div class="own">👤 <b>'+(d.owner||'—')+'</b></div></div>';
+  }
+  function openCard(id){
+    const d=deals.find(function(x){return x.id===id;});
+    const m=document.getElementById('modal');
+    const opts=STAGES.map(function(s){return '<option value="'+s.k+'"'+(s.k===d.stage?' selected':'')+'>'+s.t+'</option>';}).join('');
+    const notes=d.notes.length?d.notes.map(function(n){
+      var parts=(n.w||'').split('·'); var time=(parts[0]||'').trim(); var auth=(parts[1]||'').trim()||'Systeem';
+      return '<div class="cmt"><span class="cav">'+initials(auth)+'</span><div class="cb"><div class="ch"><b>'+auth+'</b><span>'+time+'</span></div><div class="ct">'+n.t+'</div></div></div>';
+    }).join(''):'<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Nog geen berichten. Begin de communicatie met je team.</div>';
+    m.innerHTML='<div class="mcard">'+
+      '<button class="mclose" onclick="closeM()">×</button>'+
+      '<div class="mhead"><span class="av">'+initials(d.name)+'</span><div><div class="nm">'+d.name+'</div><div class="mt">'+d.contact+' · '+d.region+'</div></div></div>'+
+      '<div class="mgrid">'+mr('Volgende actie',d.next||'—')+
+        (d.email?mr('E-mail',d.email):'')+
+        (d.outcome&&OUTC[d.outcome]?mr('Laatste uitkomst',OUTC[d.outcome].l):'')+
+        (d.mailSent?mr('Demo-mail',(d.mailOpened?'👁 Geopend om '+hhmm(d.mailOpened):'✉ Verzonden om '+hhmm(d.mailSent)+' · nog niet geopend')):'')+'</div>'+
+      '<div style="margin-top:16px"><div class="mfield"><label>Fase</label><select class="mstage" onchange="moveStage(\''+d.id+'\',this.value)">'+opts+'</select></div>'+
+        '<div class="mfield"><label>Volgende actie</label><input id="cNext" value="'+(d.next||'')+'" placeholder="bv. Demo-mail sturen" onchange="setNext(\''+d.id+'\',this.value)"></div>'+
+      '</div>'+
+      '<div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 9px">💬 Communicatie (team)</div>'+
+      '<div class="cmts">'+notes+'</div>'+
+      '<textarea class="notebox" id="cNote" placeholder="Bericht aan je team…"></textarea>'+
+      '<div class="macts"><button class="mbtn activate" onclick="openBookDeal(\''+d.id+'\')">📅 Afspraak inplannen in agenda</button>'+
+        '<button class="mbtn ghost" onclick="addNote(\''+d.id+'\')">Plaats bericht</button>'+
+        (d.stage==='booked'?'<button class="mbtn ghost" onclick="convertDeal(\''+d.id+'\')">✓ Zet om naar klant-account</button>':'')+
+      '</div>'+
+    '</div>';
+    m.classList.add('show');
+  }
+  function convertDeal(id){
+    var d=deals.find(function(x){return x.id===id;});
+    if(!clients.some(function(c){return c.name===d.name;})){
+      clients.unshift({id:'c'+Date.now(),name:d.name,region:d.region,plan:d.plan,billing:'proef',enabled:true,solvari:false,channel:'sms',msgs:0,leads:0,since:'zojuist',trial:14});
+    }
+    d.next='';
+    closeM(); renderCRM();
+  }
+  function moveStage(id,stage){var d=deals.find(function(x){return x.id===id;});d.stage=stage;renderCRM();}
+  function setNext(id,v){var d=deals.find(function(x){return x.id===id;});d.next=v.trim();renderCRM();}
+  function addNote(id){
+    var d=deals.find(function(x){return x.id===id;});
+    var t=(document.getElementById('cNote').value||'').trim();
+    if(t){d.notes.unshift({t:t,w:'zojuist · '+currentUser.name});}
+    openCard(id); renderCRM();
+  }
+  function openProspect(stage){
+    const m=document.getElementById('modal');
+    m.innerHTML='<div class="mcard">'+
+      '<button class="mclose" onclick="closeM()">×</button>'+
+      '<div class="mhead"><span class="av">+</span><div><div class="nm">Nieuwe prospect</div><div class="mt">Voeg een installateur toe aan je pijplijn</div></div></div>'+
+      '<div style="margin-top:16px">'+
+        '<div class="mfield"><label>Bedrijfsnaam</label><input id="pName" placeholder="bv. Solar Twente"></div>'+
+        '<div class="mfield"><label>Contactpersoon</label><input id="pContact" placeholder="bv. Dhr. Bekker"></div>'+
+        '<div class="mfield"><label>Regio</label><input id="pRegion" placeholder="bv. Oost-Nederland"></div>'+
+        '<div class="mrow2"><div class="mfield"><label>Interesse</label><select id="pPlan"><option>Basis</option><option selected>Pro</option></select></div>'+
+        '<div class="mfield"><label>Volgende actie</label><input id="pNext" placeholder="bv. Bellen"></div></div>'+
+        '<div class="mfield"><label>Toewijzen aan</label><select id="pOwner" class="mstage">'+members.map(function(m){return '<option>'+m.name+'</option>';}).join('')+'</select></div>'+
+      '</div>'+
+      '<div class="macts"><button class="mbtn activate" onclick="createProspect(\''+(stage||'prospect')+'\')">Toevoegen aan pijplijn</button>'+
+        '<button class="mbtn ghost" onclick="closeM()">Annuleren</button></div>'+
+    '</div>';
+    m.classList.add('show'); setTimeout(function(){document.getElementById('pName').focus();},50);
+  }
+  function createProspect(stage){
+    var name=(document.getElementById('pName').value||'').trim(); if(!name){document.getElementById('pName').focus();return;}
+    var plan=document.getElementById('pPlan').value;
+    deals.push({id:'d'+Date.now(),name:name,contact:(document.getElementById('pContact').value||'—').trim(),region:(document.getElementById('pRegion').value||'—').trim(),
+      plan:plan,value:plan==='Pro'?99:49,stage:stage,next:(document.getElementById('pNext').value||'').trim(),owner:document.getElementById('pOwner').value,notes:[]});
+    closeM(); renderCRM();
+  }
+
+  // ===== PROSPECT FINDER (Google Places) =====
+  var realBreda=[
+    {name:'Nederlandse Zonnepanelen Unie',plaats:'Breda',rating:4.8,reviews:516,phone:'085 130 5860',dist:2.7},
+    {name:'Verduracell Installatie',plaats:'Breda',rating:4.9,reviews:150,phone:'085 401 0854',dist:3.7},
+    {name:'Hendriks Installatiewerken',plaats:'Breda',rating:4.7,reviews:146,phone:'06 3039 7925',dist:2.9},
+    {name:'Installatie Sterk',plaats:'Breda',rating:4.9,reviews:136,phone:'076 785 9477',dist:4.7},
+    {name:'CORO Zonnepanelen',plaats:'Breda',rating:4.9,reviews:111,phone:'076 587 9002',dist:5.9,lockBy:'Tom',lockUntil:Date.now()+360000},
+    {name:'Seneca Techniek',plaats:'Breda',rating:5.0,reviews:58,phone:'085 004 1038',dist:3.4},
+    {name:'Plasman Zonnepanelen',plaats:'Breda',rating:5.0,reviews:26,phone:'06 2169 7443',dist:2.4},
+  ];
+  var NAMEP=['Zonnepanelen {C}','{C} Solar','Solar {C}','Zonkracht {C}','{C} Zonne-Energie','GroenDak {C}','EcoZon {C}','SolarPro {C}','Daglicht Energie','Zonstroom {C}','Helios Installaties','{C} Duurzaam','ZonGarant','SunMaster {C}','Zon & Co','PuurZon {C}','Energiek {C}','DakStroom {C}','Zonwijs','Voltzon {C}','Stroomsnel {C}','Zonnefabriek {C}'];
+  var BREDA_TOWNS=['Breda','Teteringen','Prinsenbeek','Etten-Leur','Oosterhout','Bavel','Ulvenhout','Rijsbergen'];
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  function genPhone(){return (Math.random()<.5?'06 ':'085 ')+Math.floor(rnd(1000,9999))+' '+Math.floor(rnd(1000,9999));}
+  function genEmail(name){var slug=(name||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18)||'info';var pre=['info','contact','verkoop'][Math.floor(Math.random()*3)];return pre+'@'+slug+'.nl';}
+  var archived=[];      // bedrijven die uit de actieve lijst zijn gehaald
+  var everSeen={};      // elk bedrijf dat ooit is opgehaald (tegen dubbele resultaten)
+  function normName(s){return (s||'').trim().toLowerCase();}
+  function isKnown(name){var n=normName(name);return !!everSeen[n] || archived.some(function(a){return normName(a.name)===n;}) || deals.some(function(d){return normName(d.name)===n;});}
+  function buildCompanies(city){
+    city=(city||'Breda').trim()||'Breda';
+    var isBreda=city.toLowerCase()==='breda';
+    var cand=[];
+    if(isBreda){ realBreda.forEach(function(c){cand.push(Object.assign({},c));}); }
+    var pool=NAMEP.slice().sort(function(){return Math.random()-.5;});
+    for(var i=0;i<48;i++){
+      var base=pool[i%pool.length].replace('{C}',city);
+      var nm=base+(i>=pool.length?(' '+(Math.floor(i/pool.length)+1)):'');
+      var plaats=isBreda?BREDA_TOWNS[Math.floor(rnd(0,BREDA_TOWNS.length))]:city;
+      cand.push({name:nm,plaats:plaats,rating:Math.round(rnd(4.2,5.0)*10)/10,reviews:Math.floor(rnd(8,480)),phone:genPhone(),dist:Math.round(rnd(0.6,14.8)*10)/10});
+    }
+    var out=[],used={};
+    cand.forEach(function(c){var n=normName(c.name);if(used[n]||isKnown(c.name))return;used[n]=true;out.push(c);});
+    out=out.slice(0,isBreda?25:24);
+    out.forEach(function(c,i){c.id='g'+Date.now()+'_'+i;c.inPipe=false;c.lockBy=c.lockBy||null;c.lockUntil=c.lockUntil||0;c.attempts=0;c.email=c.email||genEmail(c.name);everSeen[normName(c.name)]=true;});
+    return out;
+  }
+  var fc=[], fcCity='';
+  function doSearch(){
+    fcCity=document.getElementById('fLoc').value||'Breda';
+    sel={};
+    fc=buildCompanies(fcCity);
+    renderFinder();
+  }
+  function mmss(ms){var s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+  function hhmm(ms){return new Date(ms).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});}
+  var sel={};
+  function toggleSel(id,on){if(on)sel[id]=true;else delete sel[id];renderBulk();}
+  function selectAll(on){var r=parseInt(document.getElementById('fRadius').value,10);fc.filter(function(c){return c.dist<=r;}).forEach(function(c){if(on)sel[c.id]=true;else delete sel[c.id];});renderFinder();}
+  function clearSel(){sel={};renderFinder();}
+  function renderBulk(){
+    var n=Object.keys(sel).length;var bar=document.getElementById('fBulk');
+    if(n){bar.style.display='flex';bar.innerHTML='<b>'+n+' geselecteerd</b><button class="btn-sm green" onclick="bulkMail()">✉ Demo-mail naar selectie</button><button class="btn-sm ghost" onclick="clearSel()">Wis selectie</button>';}
+    else{bar.style.display='none';bar.innerHTML='';}
+  }
+  function mailStat(c){
+    if(c.mailOpened) return '<div class="mailstat opened">👁 Geopend '+hhmm(c.mailOpened)+'</div>';
+    if(c.mailSent) return '<div class="mailstat sent">✉ Verzonden '+hhmm(c.mailSent)+'</div>';
+    return '';
+  }
+  function renderFinder(){
+    if(!fc.length) doSearch();
+    var r=parseInt(document.getElementById('fRadius').value,10);
+    var list=fc.filter(function(c){return c.dist<=r && !archived.some(function(a){return normName(a.name)===normName(c.name);});}).sort(function(a,b){return b.reviews-a.reviews;});
+    var arb=document.getElementById('archBtn'); if(arb)arb.textContent='📦 Archief ('+archived.length+')';
+    document.getElementById('fCount').textContent=list.length+' bedrijven binnen '+r+' km van '+fcCity+' · gesorteerd op aantal reviews';
+    var allSel=list.length&&list.every(function(c){return sel[c.id];});
+    var sa=document.getElementById('selAll'); if(sa)sa.checked=!!allSel;
+    renderBulk();
+    document.getElementById('fRows').innerHTML=list.map(function(c){
+      var locked=c.lockUntil>Date.now();
+      var actions = locked
+        ? '<span class="lockpill">🔒 In behandeling ('+c.lockBy+') · <span id="lk-'+c.id+'">'+mmss(c.lockUntil-Date.now())+'</span></span>'+(c.lockBy==='jij'?'<button class="fbtn rel" onclick="releaseLock(\''+c.id+'\')">Vrijgeven</button>':'')
+        : '<button class="fbtn claim" onclick="callLock(\''+c.id+'\')">🤝 Oppakken</button>'+
+          '<button class="fbtn mail" onclick="openMail(\''+c.id+'\')">✉ Demo-mail</button>'+
+          '<button class="fbtn book" onclick="openBook(\''+c.id+'\')">📅 Afspraak</button>'+
+          '<select class="uitk" onchange="setOutcome(\''+c.id+'\',this.value);this.value=\'\'">'+
+            '<option value="">Uitkomst ▾</option>'+
+            '<option value="gehoor">📵 Geen gehoor</option>'+
+            '<option value="bereikbaar">📴 Niet bereikbaar</option>'+
+            '<option value="afwezig">🚪 Eigenaar niet aanwezig</option>'+
+            '<option value="terug">⏰ Later terugbellen</option>'+
+            '<option value="geen">✋ Geen interesse (archiveer)</option>'+
+            (c.outcome?'<option value="wis">✕ Uitkomst wissen</option>':'')+
+            '<option value="archief">📦 Archiveren</option>'+
+            '<option value="kaart">📝 Klantkaart openen</option>'+
+          '</select>';
+      return '<div class="frow'+(locked?' locked':'')+(c.outcome==='geen'?' dimmed':'')+'">'+
+        '<input type="checkbox" class="rowchk" '+(sel[c.id]?'checked':'')+' onclick="toggleSel(\''+c.id+'\',this.checked)">'+
+        '<div><div class="nm" onclick="addContact(\''+c.id+'\')" title="Open kaart">'+c.name+(c.inPipe?' <span class="inpipe">✓</span>':'')+'</div>'+
+          '<div class="mt">📍 '+c.plaats+' · '+c.dist.toFixed(1).replace('.',',')+' km · <span class="ratesm">★ '+c.rating.toFixed(1).replace('.',',')+'</span></div>'+outcBadge(c)+'</div>'+
+        '<div class="phcol"><span class="ph">'+c.phone+'</span><div class="em">✉ '+(c.email||'—')+'</div>'+mailStat(c)+'</div>'+
+        '<div class="fact">'+actions+'</div>'+
+      '</div>';
+    }).join('') || '<div style="color:var(--muted);padding:14px 2px">Geen bedrijven binnen deze straal.</div>';
+  }
+  function callLock(id){var c=fc.find(function(x){return x.id===id;});c.lockBy='jij';c.lockUntil=Date.now()+600000;renderFinder();}
+  function releaseLock(id){var c=fc.find(function(x){return x.id===id;});c.lockBy=null;c.lockUntil=0;renderFinder();}
+  function ensureDeal(c,stage){
+    var d=deals.find(function(x){return x.name===c.name;});
+    if(!d){d={id:'g'+Date.now()+Math.floor(Math.random()*999),name:c.name,contact:'—',region:c.plaats,plan:'SolarSetter',value:197,stage:stage||'todo',next:'',owner:isAdmin()?'Sara (admin)':currentUser.name,email:c.email,
+      notes:[{t:'Via Google gevonden: '+c.rating.toFixed(1).replace('.',',')+'★ ('+c.reviews+' reviews) · '+c.phone+(c.email?' · '+c.email:'')+' · '+c.plaats,w:'zojuist · '+currentUser.name}]};deals.push(d);}
+    if(c.email&&!d.email)d.email=c.email;
+    c.inPipe=true; return d;
+  }
+  function addContact(id){var c=fc.find(function(x){return x.id===id;});var d=ensureDeal(c,'todo');renderFinder();openCard(d.id);}
+  var OUTC={gehoor:{l:'📵 Geen gehoor',c:'gehoor'},bereikbaar:{l:'📴 Niet bereikbaar',c:'gehoor'},afwezig:{l:'🚪 Eigenaar niet aanwezig',c:'afwezig'},terug:{l:'⏰ Later terugbellen',c:'terug'},geen:{l:'✋ Geen interesse',c:'geen'}};
+  function outcBadge(c){if(!c.outcome||!OUTC[c.outcome])return '';return '<div class="outc '+OUTC[c.outcome].c+'">'+OUTC[c.outcome].l+' · '+hhmm(c.outcomeAt)+(c.attempts>1?' · '+c.attempts+'x':'')+'<span class="outx" onclick="clearOutcome(\''+c.id+'\')" title="Uitkomst wissen">✕</span></div>';}
+  function setOutcome(id,val){
+    if(!val)return;
+    var c=fc.find(function(x){return x.id===id;}); if(!c)return;
+    if(val==='oppakken'){callLock(id);return;}
+    if(val==='kaart'){addContact(id);return;}
+    if(val==='wis'){clearOutcome(id);return;}
+    if(val==='archief'){archiveCompany(id,'Handmatig gearchiveerd');return;}
+    c.outcome=val; c.outcomeAt=Date.now();
+    var d=ensureDeal(c,'todo'); d.outcome=val;
+    d.notes.unshift({t:'Uitkomst: '+OUTC[val].l,w:'zojuist · '+currentUser.name});
+    if(val==='geen'){ archiveCompany(id,'Geen interesse'); return; }
+    if(val==='gehoor'||val==='bereikbaar'||val==='afwezig'){
+      c.attempts=(c.attempts||0)+1;
+      if(c.attempts>=3){ archiveCompany(id,'Te vaak niet bereikbaar ('+c.attempts+'x)'); return; }
+    } else if(val==='terug'){ d.next='Later terugbellen'; }
+    renderFinder();
+  }
+  function archiveCompany(id,reason){
+    var c=fc.find(function(x){return x.id===id;}); if(!c)return;
+    archived.unshift({name:c.name,plaats:c.plaats,phone:c.phone,reason:reason,when:Date.now()});
+    var d=deals.find(function(x){return normName(x.name)===normName(c.name);}); if(d){d.stage='lost';d.next='';d.notes.unshift({t:'📦 Gearchiveerd: '+reason,w:'zojuist · '+currentUser.name});}
+    fc=fc.filter(function(x){return x.id!==id;}); delete sel[id];
+    renderFinder();
+  }
+  function openArchive(){
+    var m=document.getElementById('modal');
+    var rows=archived.length?archived.map(function(a,i){
+      return '<div class="arow"><div class="ai2"><b>'+a.name+'</b><p>📍 '+a.plaats+' · '+a.phone+'</p><span class="arsn">📦 '+a.reason+'</span></div>'+
+        '<button class="fbtn add" onclick="unarchive('+i+')">↩ Terugzetten</button></div>';
+    }).join(''):'<div style="color:var(--muted);padding:8px 2px">Nog niets gearchiveerd.</div>';
+    m.innerHTML='<div class="mcard"><button class="mclose" onclick="closeM()">×</button>'+
+      '<div class="mhead"><span class="av">📦</span><div><div class="nm">Archief</div><div class="mt">'+archived.length+' bedrijven · komen niet meer terug in nieuwe zoekopdrachten</div></div></div>'+
+      '<div style="margin-top:6px">'+rows+'</div></div>';
+    m.classList.add('show');
+  }
+  function unarchive(i){var a=archived[i];if(a){delete everSeen[normName(a.name)];archived.splice(i,1);} openArchive(); renderFinder();}
+  function clearOutcome(id){
+    var c=fc.find(function(x){return x.id===id;}); if(!c)return;
+    c.outcome=null; c.outcomeAt=null;
+    var d=deals.find(function(x){return x.name===c.name;});
+    if(d){ d.outcome=null;
+      if(d.stage==='lost') d.stage=d.mailSent?'mailed':'todo';
+      if(d.next==='Later terugbellen') d.next='';
+      d.notes.unshift({t:'Uitkomst verwijderd.',w:'zojuist · jij'});
+    }
+    renderFinder();
+  }
+  function markMailed(c){
+    c.mailSent=Date.now(); c.mailOpened=null;
+    var d=ensureDeal(c,'mailed'); if(d.stage==='todo')d.stage='mailed'; d.mailSent=c.mailSent; d.mailOpened=null;
+    d.notes.unshift({t:'Demo-mail verstuurd via CM.',w:'zojuist · jij'});
+    scheduleOpen(c,d);
+  }
+  function scheduleOpen(c,d){
+    if(Math.random()<0.72){
+      setTimeout(function(){
+        c.mailOpened=Date.now(); if(d)d.mailOpened=c.mailOpened;
+        if(document.getElementById('finder').classList.contains('show'))renderFinder();
+      }, 2500+Math.random()*8000);
+    }
+  }
+  function bulkMail(){
+    var ids=Object.keys(sel); if(!ids.length)return;
+    var opts=templates.map(function(t,i){return '<option value="'+t.id+'"'+(i===0?' selected':'')+'>'+t.name+'</option>';}).join('');
+    var m=document.getElementById('modal');
+    m.innerHTML='<div class="mcard">'+
+      '<button class="mclose" onclick="closeM()">×</button>'+
+      '<div class="mhead"><span class="av">✉</span><div><div class="nm">Bulk demo-mail</div><div class="mt">'+ids.length+' bedrijven in één keer</div></div></div>'+
+      '<div style="margin-top:16px"><div class="mfield"><label>Template</label><select id="bmTpl" class="mstage">'+opts+'</select></div>'+
+        '<div style="font-size:12.5px;color:var(--muted)">{bedrijf} en {plaats} worden per bedrijf automatisch ingevuld. Verzonden via CM met je Gmail als afzender.</div></div>'+
+      '<div class="macts"><button class="mbtn activate" onclick="sendBulk()">Verzenden via CM ('+ids.length+')</button>'+
+        '<button class="mbtn ghost" onclick="closeM()">Annuleren</button></div>'+
+    '</div>';
+    m.classList.add('show');
+  }
+  function sendBulk(){
+    var ids=Object.keys(sel),n=ids.length;
+    ids.forEach(function(id){var c=fc.find(function(x){return x.id===id;});if(c)markMailed(c);});
+    sel={};
+    var m=document.getElementById('modal');
+    m.innerHTML='<div class="mcard"><div style="text-align:center;padding:14px 0">'+
+      '<div style="width:58px;height:58px;border-radius:50%;background:rgba(37,211,102,.16);display:grid;place-items:center;font-size:27px;margin:0 auto 14px">✅</div>'+
+      '<div class="nm" style="font-family:var(--display);font-weight:800;font-size:20px">'+n+' demo-mails verzonden</div>'+
+      '<div class="mt" style="color:var(--muted);font-size:13.5px;margin-top:6px">Verstuurd via CM. Je ziet per bedrijf of en wanneer de mail geopend is.</div>'+
+      '<button class="mbtn ghost" style="margin-top:16px" onclick="closeM();renderFinder()">Sluiten</button></div></div>';
+  }
+  setInterval(function(){
+    var changed=false, vis=document.getElementById('finder').classList.contains('show');
+    fc.forEach(function(c){
+      if(c.lockUntil>0 && c.lockUntil<=Date.now()){c.lockBy=null;c.lockUntil=0;changed=true;}
+      else if(c.lockUntil>Date.now() && vis){var el=document.getElementById('lk-'+c.id);if(el)el.textContent=mmss(c.lockUntil-Date.now());}
+    });
+    if(changed && vis) renderFinder();
+  },1000);
+
+  // ===== TAKEN =====
+  var extraTasks=[];
+  function addTask(){var i=document.getElementById('tkText');var w=document.getElementById('tkWho');if(!i)return;var v=(i.value||'').trim();if(!v){i.focus();return;}extraTasks.push({id:'tk'+Date.now(),text:v,who:w?w.value:(currentUser&&currentUser.name),done:false});i.value='';renderTasks();}
+  function renderTasks(){
+    var who=document.getElementById('tkWho'); if(who){who.innerHTML=members.map(function(m){return '<option value="'+m.name+'"'+(m.name===(currentUser&&currentUser.name)?' selected':'')+'>'+m.name+'</option>';}).join('');}
+    var dealTasks=deals.filter(function(d){return d.next && d.next.trim() && (isAdmin()||d.owner===currentUser.name);}).map(function(d){return {id:d.id,text:d.next,sub:d.name+' · '+d.contact,who:d.owner,kind:'deal'};});
+    var xt=extraTasks.filter(function(t){return !t.done && (isAdmin()||t.who===currentUser.name);}).map(function(t){return {id:t.id,text:t.text,sub:'Taak · toegewezen aan '+t.who,who:t.who,kind:'extra'};});
+    var all=xt.concat(dealTasks);
+    document.getElementById('taskList').innerHTML = all.length ? all.map(function(t){
+      return '<div class="task"><div class="ti"><b>'+t.text+'</b><p>'+t.sub+'</p></div>'+
+        (isAdmin()?'<span class="stg">'+t.who+'</span>':'')+
+        '<button class="done" onclick="taskDone(\''+t.id+'\',\''+t.kind+'\')">✓ Klaar</button></div>';
+    }).join('') : '<div style="color:var(--muted);padding:6px 2px">Geen openstaande acties. 🎉</div>';
+  }
+  function taskDone(id,kind){if(kind==='extra'){var t=extraTasks.find(function(x){return x.id===id;});if(t)t.done=true;}else{var d=deals.find(function(x){return x.id===id;});if(d)d.next='';}renderTasks();}
+
+  // ===== TEAM =====
+  var members=[
+    {id:'m1',name:'Sara (admin)',email:'sara@solarsetter.nl',role:'admin'},
+    {id:'m2',name:'Tom',email:'tom@solarsetter.nl',role:'setter'},
+    {id:'m3',name:'Lisa',email:'lisa@solarsetter.nl',role:'setter'},
+    {id:'m4',name:'Noah',email:'noah@solarsetter.nl',role:'setter'},
+  ];
+  var currentUser=members[0];
+  var setterSession=false;
+  function isAdmin(){return currentUser && currentUser.role==='admin';}
+  function adminMember(){return members.find(function(m){return m.role==='admin';})||members[0];}
+  function enterEnv(id){currentUser=members.find(function(m){return m.id===id;})||members[0];crmOwner=isAdmin()?'all':currentUser.name;go('dashboard');}
+  function backToAdmin(){enterEnv(adminMember().id);}
+  function loginAdmin(){setterSession=false;currentUser=adminMember();crmOwner='all';go('dashboard');}
+  function loginSetter(id){var m=members.find(function(x){return x.id===id;});if(!m||m.role!=='setter')return;setterSession=true;currentUser=m;crmOwner=m.name;go('dashboard');}
+  var selectedRole='admin';
+  function selRole(r){selectedRole=r;var a=document.getElementById('roleAdmin'),s=document.getElementById('roleSetter');if(a)a.classList.toggle('active',r==='admin');if(s)s.classList.toggle('active',r==='setter');}
+  function doLogin(){var em=document.getElementById('loginEmail'),pw=document.getElementById('loginPw');if(em&&!em.value.trim()){em.focus();return;}if(pw&&!pw.value){pw.focus();return;}if(selectedRole==='setter'){var s=members.find(function(m){return m.role==='setter'&&!m.pending;});if(s){loginSetter(s.id);return;}}loginAdmin();}
+  function saveOpvolg(){var s=document.getElementById('ovSaved');if(!s)return;s.classList.add('show');setTimeout(function(){s.classList.remove('show');},1700);}
+  function renderTeam(){
+    document.getElementById('memberList').innerHTML=members.map(function(m){
+      var edit='<button class="done" onclick="editMember(\''+m.id+'\')">Bewerken</button>';
+      var del=m.role!=='admin'?'<button class="done" style="background:rgba(255,90,95,.14);color:var(--red);border:1px solid rgba(255,90,95,.35)" onclick="delMember(\''+m.id+'\')">Verwijderen</button>':'';
+      if(m.pending){
+        return '<div class="task"><div class="ti"><b>'+m.name+'</b><p>'+(m.email||'—')+' · uitnodiging verstuurd</p></div>'+
+          '<span class="role" style="background:rgba(245,165,36,.16);color:#f5a524;border:1px solid rgba(245,165,36,.4)">Uitgenodigd</span>'+
+          '<button class="done" onclick="activateMember(\''+m.id+'\')">Markeer als actief</button>'+
+          '<button class="done" onclick="remindMember(\''+m.id+'\')">Herinnering</button>'+del+'</div>';
+      }
+      var cnt=deals.filter(function(d){return d.owner===m.name;}).length;
+      var open='<button class="done" onclick="enterEnv(\''+m.id+'\')">Open omgeving →</button>';
+      return '<div class="task"><div class="ti"><b>'+m.name+'</b><p>'+m.email+' · '+cnt+' in pijplijn</p></div>'+
+        '<span class="role '+m.role+'">'+(m.role==='admin'?'Admin':'Setter')+'</span>'+edit+open+del+'</div>';
+    }).join('');
+  }
+  function delMember(id){members=members.filter(function(m){return m.id!==id;});renderTeam();}
+  function viewPipe(name){crmOwner=name;go('crm');}
+  function addMember(){
+    var nm=(document.getElementById('mName').value||'').trim(); if(!nm){document.getElementById('mName').focus();return;}
+    var em=(document.getElementById('mEmail').value||'').trim();
+    members.push({id:'m'+Date.now(),name:nm,email:em,role:document.getElementById('mRole').value,pending:true});
+    document.getElementById('mName').value='';document.getElementById('mEmail').value='';
+    renderTeam();
+    var box=document.getElementById('inviteMsg');if(box){box.style.display='block';box.textContent='✓ Uitnodiging verstuurd naar '+(em||nm)+'. Zodra die het account activeert, verschijnt het lid hier als actief.';}
+  }
+  function remindMember(id){var m=members.find(function(x){return x.id===id;});if(!m)return;var box=document.getElementById('inviteMsg');if(box){box.style.display='block';box.textContent='✓ Herinnering opnieuw verstuurd naar '+(m.email||m.name)+'.';}}
+  function activateMember(id){var m=members.find(function(x){return x.id===id;});if(!m)return;m.pending=false;renderTeam();var box=document.getElementById('inviteMsg');if(box){box.style.display='block';box.textContent='✓ '+m.name+' heeft het account geactiveerd.';}}
+  // ===== KLANT-KOPPELINGEN (op afstand) =====
+  var CONNS=[['website','Eigen website'],['solvari','Solvari'],['trustoo','Trustoo'],['bobex','Bobex'],['meta','Meta Ads'],['whatsapp','WhatsApp Business'],['agenda','Google Agenda'],['crm','Pipedrive (CRM)']];
+  function ensureConns(c){if(!c.conns)c.conns={website:true,solvari:!!c.solvari,trustoo:false,bobex:false,meta:false,whatsapp:c.channel==='whatsapp',agenda:true,crm:false};return c.conns;}
+  function connRows(c){ensureConns(c);return CONNS.map(function(p){var on=c.conns[p[0]];return '<div class="connrow"><span>'+p[1]+'</span><div class="sw'+(on?' on':'')+'" onclick="toggleConn(\''+c.id+'\',\''+p[0]+'\')"></div></div>';}).join('');}
+  function toggleConn(id,key){var c=clients.find(function(x){return x.id===id;});if(!c)return;ensureConns(c);c.conns[key]=!c.conns[key];if(key==='solvari')c.solvari=c.conns[key];if(key==='whatsapp')c.channel=c.conns[key]?'whatsapp':'sms';openM(id);}
+  // ===== KLANT BEWERKEN =====
+  function openEdit(id){var c=clients.find(function(x){return x.id===id;});if(!c)return;var m=document.getElementById('modal');m.innerHTML='<div class="mcard"><button class="mclose" onclick="closeM()">×</button><div class="mhead"><span class="av">✎</span><div><div class="nm">Klant bewerken</div><div class="mt">'+c.name+'</div></div></div><div style="margin-top:16px"><div class="mfield"><label>Bedrijfsnaam</label><input id="eName" value="'+c.name.replace(/"/g,'&quot;')+'"></div><div class="mfield"><label>Regio</label><input id="eRegion" value="'+(c.region||'').replace(/"/g,'&quot;')+'"></div><div class="mfield"><label>Standaard berichtenkanaal</label><select id="eChannel"><option value="sms"'+(c.channel==='sms'?' selected':'')+'>SMS</option><option value="whatsapp"'+(c.channel==='whatsapp'?' selected':'')+'>WhatsApp</option></select></div></div><div class="macts"><button class="mbtn activate" onclick="saveClient(\''+id+'\')">Opslaan</button><button class="mbtn ghost" onclick="openM(\''+id+'\')">Terug</button></div></div>';m.classList.add('show');setTimeout(function(){var el=document.getElementById('eName');if(el)el.focus();},50);}
+  function saveClient(id){var c=clients.find(function(x){return x.id===id;});if(!c)return;c.name=(document.getElementById('eName').value||c.name).trim();c.region=(document.getElementById('eRegion').value||c.region).trim();c.channel=document.getElementById('eChannel').value;render();openM(id);}
+  // ===== TEAMLID BEWERKEN =====
+  function editMember(id){var m=members.find(function(x){return x.id===id;});if(!m)return;var st='background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;color:#eafbf0;font-family:var(--body);font-size:14px';document.getElementById('memberList').innerHTML='<div class="task" style="align-items:flex-start"><div class="ti" style="flex:1"><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="emName" value="'+m.name.replace(/"/g,'&quot;')+'" style="'+st+';flex:1;min-width:120px"><input id="emEmail" value="'+(m.email||'')+'" style="'+st+';flex:1;min-width:150px"><select id="emRole" class="mstage" style="width:auto"><option value="setter"'+(m.role==='setter'?' selected':'')+'>Setter</option><option value="admin"'+(m.role==='admin'?' selected':'')+'>Admin</option></select></div></div><button class="done" onclick="saveMember(\''+id+'\')">Opslaan</button><button class="done" onclick="renderTeam()">Annuleren</button></div>';}
+  function saveMember(id){var m=members.find(function(x){return x.id===id;});if(!m)return;m.name=(document.getElementById('emName').value||m.name).trim();m.email=(document.getElementById('emEmail').value||m.email).trim();m.role=document.getElementById('emRole').value;renderTeam();}
+  // ===== WACHTWOORD VERGETEN (beheerder) =====
+  function forgotPwAdmin(){var m=document.getElementById('modal');m.innerHTML='<div class="mcard"><button class="mclose" onclick="closeM()">×</button><div class="mhead"><span class="av">🔑</span><div><div class="nm">Wachtwoord vergeten</div><div class="mt">We sturen je een herstellink</div></div></div><div style="margin-top:16px"><div class="mfield"><label>E-mailadres</label><input id="fpwEmail" type="email" placeholder="jij@solarsetter.nl"></div></div><div class="macts"><button class="mbtn activate" onclick="sendReset()">Stuur herstellink</button><button class="mbtn ghost" onclick="closeM()">Annuleren</button></div><div id="fpwMsg" style="display:none;font-size:12.5px;color:#25d366;text-align:center;margin-top:12px"></div></div>';m.classList.add('show');setTimeout(function(){var el=document.getElementById('fpwEmail');if(el)el.focus();},50);}
+  function sendReset(){var i=document.getElementById('fpwEmail');var msg=document.getElementById('fpwMsg');if(!i.value||i.value.indexOf('@')<1){i.focus();return;}msg.style.display='block';msg.textContent='✓ Als dit e-mailadres bekend is, ontvang je zo een link om je wachtwoord opnieuw in te stellen.';}
+
+  // ===== E-MAILTEMPLATES (verzonden via CM, afzender Gmail) =====
+  var templates=[
+    {id:'t1',name:'Eerste kennismaking',subject:'Meer afspraken uit je leads, {bedrijf}?',body:'Hoi,\n\nIk zag dat {bedrijf} in {plaats} actief is met zonnepanelen. Veel installateurs laten \'s avonds leads liggen omdat er niemand opneemt. SolarSetter beantwoordt elke lead binnen seconden via WhatsApp of sms, kwalificeert \'m en plant meteen de afspraak in.\n\nZal ik kort laten zien hoe dat voor {bedrijf} werkt?\n\nGroet,\nTeam SolarSetter'},
+    {id:'t2',name:'Na telefonisch contact',subject:'Goed je te spreken, SolarSetter voor {bedrijf}',body:'Hoi,\n\nFijn dat we elkaar net spraken. Zoals besproken stuur ik een korte demo zodat je ziet hoe SolarSetter voor {bedrijf} de leads in {plaats} opvolgt.\n\nGroet,\nTeam SolarSetter'},
+    {id:'t3',name:'Demo-uitnodiging',subject:'Korte demo SolarSetter voor {bedrijf}',body:'Hoi,\n\nZullen we 15 minuten inplannen voor een demo? Dan laat ik live zien hoe {bedrijf} geen lead meer misloopt.\n\nGroet,\nTeam SolarSetter'},
+  ];
+  var mailCtx=null;
+  function fillTpl(s){return (s||'').replace(/{bedrijf}/g,mailCtx?mailCtx.name:'{bedrijf}').replace(/{plaats}/g,mailCtx?mailCtx.plaats:'{plaats}');}
+  function openMail(id){
+    var c=fc.find(function(x){return x.id===id;}); mailCtx={name:c.name,plaats:c.plaats,phone:c.phone,email:c.email};
+    var t0=templates[0];
+    var opts=templates.map(function(t,i){return '<option value="'+t.id+'"'+(i===0?' selected':'')+'>'+t.name+'</option>';}).join('');
+    var m=document.getElementById('modal');
+    m.innerHTML='<div class="mcard">'+
+      '<button class="mclose" onclick="closeM()">×</button>'+
+      '<div class="mhead"><span class="av">✉</span><div><div class="nm">Mail '+c.name+'</div><div class="mt">📍 '+c.plaats+' · '+c.phone+'</div></div></div>'+
+      '<div style="margin-top:16px">'+
+        '<div class="mfield"><label>Aan (e-mail)</label><input id="mTo" type="email" value="'+(c.email||'')+'"></div>'+
+        '<div class="mfield"><label>Template</label><select class="mstage" onchange="applyTpl(this.value)">'+opts+'</select></div>'+
+        '<div class="mfield"><label>Onderwerp</label><input id="mSubj" value="'+fillTpl(t0.subject).replace(/"/g,'&quot;')+'"></div>'+
+        '<div class="mfield"><label>Bericht</label><textarea class="notebox" id="mBody" style="min-height:150px">'+fillTpl(t0.body)+'</textarea></div>'+
+      '</div>'+
+      '<div class="macts"><button class="mbtn activate" onclick="sendMail()">Verzenden via CM</button>'+
+        '<button class="mbtn ghost" onclick="go(\'templates\')">Templates beheren</button></div>'+
+      '<div style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:10px">Verzonden via CM · afzender je Gmail (info@zonnewereld.nl). Geen losse inbox.</div>'+
+    '</div>';
+    m.classList.add('show');
+  }
+  function applyTpl(tid){var t=templates.find(function(x){return x.id===tid;});if(!t)return;document.getElementById('mSubj').value=fillTpl(t.subject);document.getElementById('mBody').value=fillTpl(t.body);}
+  function sendMail(){
+    var to=(document.getElementById('mTo').value||'het opgegeven adres');
+    if(mailCtx){var c=fc.find(function(x){return x.name===mailCtx.name;}); if(c)markMailed(c);}
+    var m=document.getElementById('modal');
+    m.innerHTML='<div class="mcard"><div class="ok" style="text-align:center;padding:14px 0">'+
+      '<div style="width:58px;height:58px;border-radius:50%;background:rgba(37,211,102,.16);display:grid;place-items:center;font-size:27px;margin:0 auto 14px">✅</div>'+
+      '<div class="nm" style="font-family:var(--display);font-weight:800;font-size:20px">Verzonden via CM</div>'+
+      '<div class="mt" style="color:var(--muted);font-size:13.5px;margin-top:6px">Je mail aan <b style="color:#eafbf0">'+to+'</b> is verstuurd via CM met je Gmail als afzender.</div>'+
+      '<button class="mbtn ghost" style="margin-top:16px" onclick="closeM()">Sluiten</button></div></div>';
+  }
+  function renderTemplates(){
+    document.getElementById('tplList').innerHTML=templates.map(function(t){
+      return '<div class="tpl">'+
+        '<div class="tl">Naam</div><input id="tn-'+t.id+'" value="'+t.name.replace(/"/g,'&quot;')+'">'+
+        '<div class="tl">Onderwerp</div><input id="ts-'+t.id+'" value="'+t.subject.replace(/"/g,'&quot;')+'">'+
+        '<div class="tl">Bericht</div><textarea id="tb-'+t.id+'">'+t.body+'</textarea>'+
+        '<div style="display:flex;gap:9px;align-items:center"><button class="btn-sm green" onclick="saveTpl(\''+t.id+'\',this)">Opslaan</button>'+
+          '<button class="btn-sm ghost" onclick="delTpl(\''+t.id+'\')">Verwijderen</button><span class="saved">Opgeslagen ✓</span></div>'+
+      '</div>';
+    }).join('');
+  }
+  function saveTpl(id,btn){var t=templates.find(function(x){return x.id===id;});t.name=document.getElementById('tn-'+id).value;t.subject=document.getElementById('ts-'+id).value;t.body=document.getElementById('tb-'+id).value;var s=btn.parentElement.querySelector('.saved');s.classList.add('show');setTimeout(function(){s.classList.remove('show');},1600);}
+  function delTpl(id){templates=templates.filter(function(x){return x.id!==id;});renderTemplates();}
+  function addTemplate(){templates.push({id:'t'+Date.now(),name:'Nieuwe template',subject:'Onderwerp voor {bedrijf}',body:'Hoi,\n\n...\n\nGroet'});renderTemplates();}
+
+  // ===== AGENDA / AFSPRAKEN =====
+  function fmtDay(iso){var d=new Date(iso+'T00:00:00');return d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});}
+  function renderAgenda(){
+    var src=isAdmin()?appointments:appointments.filter(function(a){return a.setter===currentUser.name;});
+    var byday={};
+    src.slice().sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time);}).forEach(function(a){(byday[a.date]=byday[a.date]||[]).push(a);});
+    var keys=Object.keys(byday).sort();
+    document.getElementById('agendaList').innerHTML = keys.length ? keys.map(function(k){
+      return '<div class="daygroup"><div class="dayhead">'+fmtDay(k)+'</div>'+
+        byday[k].map(function(a){
+          return '<div class="appt2"><div class="time">'+a.time+'</div>'+
+            '<div class="ai"><b>'+a.company+'</b><p>'+a.contact+(a.notes?' · '+a.notes:'')+'</p></div>'+
+            '<span class="by">📅 '+a.setter+'</span></div>';
+        }).join('')+'</div>';
+    }).join('') : '<div style="color:var(--muted);padding:6px 2px">Nog geen afspraken ingepland.</div>';
+  }
+  function bookForm(company,contact,setter){
+    var sopts=members.map(function(m){return '<option'+(m.name===setter?' selected':'')+'>'+m.name+'</option>';}).join('');
+    var today=new Date(Date.now()+86400000).toISOString().slice(0,10);
+    return '<div class="mcard">'+
+      '<button class="mclose" onclick="closeM()">×</button>'+
+      '<div class="mhead"><span class="av">📅</span><div><div class="nm">Afspraak inplannen</div><div class="mt">Technische demo in de agenda van admin</div></div></div>'+
+      '<div style="margin-top:16px">'+
+        '<div class="mfield"><label>Bedrijf</label><input id="bCompany" value="'+company.replace(/"/g,'&quot;')+'"></div>'+
+        '<div class="mfield"><label>Contactpersoon</label><input id="bContact" value="'+(contact||'').replace(/"/g,'&quot;')+'" placeholder="naam contactpersoon"></div>'+
+        '<div class="mrow2"><div class="mfield"><label>Datum</label><input id="bDate" type="date" value="'+today+'"></div>'+
+        '<div class="mfield"><label>Tijd</label><input id="bTime" type="time" value="10:00"></div></div>'+
+        '<div class="mfield"><label>Geboekt door</label><select id="bSetter" class="mstage">'+sopts+'</select></div>'+
+        '<div class="mfield"><label>Notitie</label><input id="bNotes" placeholder="bv. technische demo + uitleg"></div>'+
+      '</div>'+
+      '<div class="macts"><button class="mbtn activate" onclick="createBooking()">Inplannen in agenda</button>'+
+        '<button class="mbtn ghost" onclick="closeM()">Annuleren</button></div>'+
+      '<div style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:10px">Komt direct in de agenda van admin (in productie gekoppeld aan Google/Outlook).</div>'+
+    '</div>';
+  }
+  function openBook(id){var c=fc.find(function(x){return x.id===id;});var m=document.getElementById('modal');m.innerHTML=bookForm(c.name,'','Sara (admin)');m.classList.add('show');}
+  function openBookDeal(id){var d=deals.find(function(x){return x.id===id;});var m=document.getElementById('modal');m.innerHTML=bookForm(d.name,d.contact,d.owner||'Sara (admin)');m.classList.add('show');}
+  function createBooking(){
+    var company=(document.getElementById('bCompany').value||'').trim(); if(!company)return;
+    var contact=(document.getElementById('bContact').value||'—').trim();
+    var setter=document.getElementById('bSetter').value;
+    appointments.push({id:'a'+Date.now(),company:company,contact:contact,setter:setter,date:document.getElementById('bDate').value,time:document.getElementById('bTime').value,notes:(document.getElementById('bNotes').value||'').trim()});
+    var d=deals.find(function(x){return x.name===company;});
+    if(d){d.stage='booked';d.next='';} else {deals.push({id:'d'+Date.now(),name:company,contact:contact,region:'—',plan:'SolarSetter',value:197,stage:'booked',next:'',owner:setter,notes:[]});}
+    var c=fc.find(function(x){return x.name===company;}); if(c)c.inPipe=true;
+    closeM(); confetti(); go('agenda');
+  }
+  function confetti(){
+    var wrap=document.createElement('div'); wrap.className='confetti-wrap';
+    var colors=['#25d366','#f5a524','#7cc6ec','#ff5a5f','#ffd479','#c98cff'];
+    for(var i=0;i<100;i++){
+      var p=document.createElement('i');
+      var sz=6+Math.random()*8;
+      p.style.left=Math.random()*100+'vw';
+      p.style.width=sz+'px'; p.style.height=(sz*0.55)+'px';
+      p.style.background=colors[i%colors.length];
+      p.style.animationDelay=(Math.random()*0.35)+'s';
+      p.style.animationDuration=(1.2+Math.random()*1.3)+'s';
+      wrap.appendChild(p);
+    }
+    document.body.appendChild(wrap);
+    setTimeout(function(){wrap.remove();},3000);
+  }
+
+  // ===== DASHBOARD =====
+  function tile(view,ic,name,desc){return '<div class="tile" onclick="go(\''+view+'\')"><div class="ic">'+ic+'</div><b>'+name+'</b><p>'+desc+'</p></div>';}
+  function dashAgendaHTML(list){var ap=list.slice().sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time);}).slice(0,3);return ap.length?ap.map(function(a){return '<div class="drow"><span class="t">'+a.time+'</span><div class="i"><b>'+a.company+'</b><p>'+fmtDay(a.date)+' · '+a.contact+'</p></div><span class="who2">'+a.setter+'</span></div>';}).join(''):'<div style="color:var(--muted);font-size:13px">Nog geen afspraken.</div>';}
+  function dashPipeHTML(dl){return STAGES.map(function(s){return '<div class="pp"><div class="n">'+dl.filter(function(d){return d.stage===s.k;}).length+'</div><div class="l">'+s.t+'</div></div>';}).join('');}
+  function renderDashboard(){
+    var admin=isAdmin();
+    var rb=document.getElementById('roleBanner');
+    if(admin){rb.style.display='none';rb.innerHTML='';}
+    else if(setterSession){rb.style.display='flex';rb.className='rolebanner';rb.innerHTML='<div>👤 Ingelogd als <b>'+currentUser.name+'</b> · Setter (teamlid)</div>';}
+    else{rb.style.display='flex';rb.className='rolebanner';rb.innerHTML='<div>👁 Je werkt in de omgeving van <b>'+currentUser.name+'</b> · Setter</div><button onclick="backToAdmin()">‹ Terug naar admin</button>';}
+    var nb=document.getElementById('dashNewBtn'); if(nb)nb.style.display=admin?'':'none';
+    document.getElementById('dashTitle').textContent=admin?'Overzicht':'Overzicht · '+currentUser.name;
+    document.getElementById('dashSub').textContent=admin?'Welkom terug. Hier zie je in één oogopslag hoe je ervoor staat.':'Jouw prospects, demo-mails en ingeplande afspraken.';
+    document.getElementById('dashInc').innerHTML=incentiveListHTML();
+    var ab=document.getElementById('dashAlert');
+    if(admin){
+      var live=clients.filter(function(c){return c.enabled&&(c.billing==='actief'||c.billing==='proef');}).length;
+      var mrr=clients.filter(function(c){return c.enabled&&c.billing==='actief';}).reduce(function(s,c){return s+PRICE[c.plan];},0);
+      var sent=deals.filter(function(d){return d.mailSent;}).length, opened=deals.filter(function(d){return d.mailOpened;}).length;
+      document.getElementById('dashKpis').innerHTML=
+        kpi('Actieve klanten',live,'live &amp; verbonden')+
+        kpi('Maandomzet (MRR)','€'+mrr.toLocaleString('nl-NL'),'uit actieve abonnementen','amber')+
+        kpi('Demo-mails verzonden',sent,(sent?Math.round(opened/sent*100):0)+'% geopend')+
+        kpi('Afspraken ingepland',appointments.length,'in jouw agenda','amber');
+      var fail=clients.filter(function(c){return c.billing==='mislukt';});
+      if(fail.length){ab.classList.add('show');ab.innerHTML='<div class="ic">⚠️</div><div><b>'+fail.length+' klant met een mislukte betaling</b><p>'+fail.map(function(c){return c.name;}).join(', ')+'. <a onclick="go(\'panel\')" style="cursor:pointer;font-weight:700">Bekijk bij Klanten ›</a></p></div>';}
+      else{ab.classList.remove('show');ab.innerHTML='';}
+      document.getElementById('dashAgenda').innerHTML=dashAgendaHTML(appointments);
+      document.getElementById('dashPipe').innerHTML=dashPipeHTML(deals);
+      document.getElementById('dashTiles').innerHTML=
+        tile('panel','🏢','Klanten','Actieve installateurs, aan/uit, abonnement &amp; verbruik.')+
+        tile('finder','🔍','Prospects','Bedrijven via Google vinden, bulk mailen, afspraak boeken.')+
+        tile('crm','📇','CRM','Pijplijn per setter: te benaderen → mail → afspraak.')+
+        tile('agenda','📅','Agenda','Door setters geboekte technische demo\'s.')+
+        tile('scoreboard','🏆','Scorebord','Ranglijst van je setters + maandelijkse incentives.')+
+        tile('team','👥','Team','Teamleden toevoegen, rollen en eigen omgevingen.')+
+        tile('tasks','✓','Taken','Openstaande volgende acties van je team.')+
+        tile('templates','✉','Templates','Je vaste demo-mails (via CM + Gmail).')+
+        tile('pricing','⚙','Prijzen','Abonnementen, doorberekening en proefperiode.')+
+        tile('opvolging','⏰','Opvolging','Herinneringen en wanneer een lead op ‘geen reactie’ springt.');
+    } else {
+      var my=currentUser.name;
+      var myDeals=deals.filter(function(d){return d.owner===my;});
+      var openP=myDeals.filter(function(d){return d.stage!=='lost'&&d.stage!=='booked';}).length;
+      var sentM=myDeals.filter(function(d){return d.mailSent;}).length, openedM=myDeals.filter(function(d){return d.mailOpened;}).length;
+      var myAppts=appointments.filter(function(a){return a.setter===my;});
+      var myTasks=myDeals.filter(function(d){return d.next;}).length;
+      document.getElementById('dashKpis').innerHTML=
+        kpi('Open in mijn pijplijn',openP,'nog te benaderen / opvolgen')+
+        kpi('Demo-mails verzonden',sentM,(sentM?Math.round(openedM/sentM*100):0)+'% geopend','amber')+
+        kpi('Mijn afspraken',myAppts.length,'door mij ingepland')+
+        kpi('Open taken',myTasks,'volgende acties','amber');
+      ab.classList.remove('show');ab.innerHTML='';
+      document.getElementById('dashAgenda').innerHTML=dashAgendaHTML(myAppts);
+      document.getElementById('dashPipe').innerHTML=dashPipeHTML(myDeals);
+      document.getElementById('dashTiles').innerHTML=
+        tile('finder','🔍','Prospects','Bedrijven vinden, mailen, oppakken en afspraak boeken.')+
+        tile('crm','📇','Mijn pijplijn','Jouw prospects: te benaderen → mail → afspraak.')+
+        tile('agenda','📅','Mijn afspraken','De demo\'s die jij hebt ingepland.')+
+        tile('scoreboard','🏆','Scorebord','Jouw positie + de incentives van deze maand.')+
+        tile('tasks','✓','Taken','Jouw openstaande volgende acties.')+
+        tile('templates','✉','Templates','De vaste demo-mails om te versturen.');
+    }
+  }
+
+  // ===== SCOREBORD + INCENTIVES =====
+  var GOAL_APPTS=12;
+  var incentives=[
+    {id:'i1',title:'Meeste afspraken deze maand',reward:'🏆 €100 bonus'},
+    {id:'i2',title:'10+ afspraken geboekt',reward:'💶 €250 bonus'},
+    {id:'i3',title:'Hoogste open-ratio op demo-mails',reward:'🏨 Hotelovernachting voor 2 (5-sterren)'},
+  ];
+  function setterStats(){
+    return members.filter(function(m){return m.role==='setter';}).map(function(m){
+      var appts=appointments.filter(function(a){return a.setter===m.name;}).length;
+      var mails=deals.filter(function(d){return d.owner===m.name&&d.mailSent;}).length;
+      return {name:m.name,appts:appts,mails:mails,pts:appts*10+mails*2};
+    }).sort(function(a,b){return b.pts-a.pts;});
+  }
+  var SETTER_COLORS=['#25d366','#f5a524','#7cc6ec','#c98cff','#ff5a5f','#ffd479','#5ad1b0','#ff9f7c'];
+  function setterColor(name){
+    var idx=members.filter(function(m){return m.role==='setter';}).findIndex(function(m){return m.name===name;});
+    return SETTER_COLORS[(idx<0?0:idx)%SETTER_COLORS.length];
+  }
+  function incentiveStrip(){
+    if(!incentives.length) return '<span class="il">Nog geen incentives ingesteld.</span>';
+    var month=new Date().toLocaleDateString('nl-NL',{month:'long'});
+    return '<span class="il">🎁 Te winnen in '+month+':</span>'+incentives.map(function(it){return '<span class="ichip" title="'+it.title.replace(/"/g,'&quot;')+'">'+it.reward+'</span>';}).join('');
+  }
+  function incentiveListHTML(){
+    return incentives.length?incentives.map(function(it){return '<div class="drow"><div class="i"><b>'+it.reward+'</b><p>'+it.title+'</p></div></div>';}).join(''):'<div style="color:var(--muted);font-size:13px">Nog geen incentives ingesteld.</div>';
+  }
+  function teamBarHTML(){
+    var stats=setterStats();
+    return stats.map(function(s,i){
+      var col=setterColor(s.name); var hl=s.name===currentUser.name;
+      return '<div class="seg'+(hl?' meseg':'')+'" data-g="'+(s.pts||0.4)+'" style="flex-grow:0.001;background:linear-gradient(135deg,'+col+','+col+'cc)">'+
+        '<div class="seg-n">'+(i===0?'👑 ':'')+s.name+(hl?' (jij)':'')+'</div><div class="seg-p">'+s.pts+' pt</div></div>';
+    }).join('') || '<div style="color:var(--muted);padding:14px">Nog geen setters.</div>';
+  }
+  function renderTeamBar(elId){
+    var el=document.getElementById(elId); if(!el)return;
+    el.innerHTML=teamBarHTML();
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      [].forEach.call(el.querySelectorAll('.seg'),function(s){var g=s.getAttribute('data-g');if(g)s.style.flexGrow=g;});
+    });});
+  }
+  function renderScore(){
+    var month=new Date().toLocaleDateString('nl-NL',{month:'long'});
+    var stats=setterStats();
+    var medals=['🥇','🥈','🥉'];
+    renderTeamBar('scoreBar');
+    // ranked list
+    document.getElementById('scoreList').innerHTML=stats.map(function(s,i){
+      var me=s.name===currentUser.name?' me':'';
+      var col=setterColor(s.name);
+      var pct=Math.min(100,Math.round(s.appts/GOAL_APPTS*100));
+      return '<div class="scrow'+me+'" style="border-left:5px solid '+col+'"><div class="scrank">'+(medals[i]||'#'+(i+1))+'</div>'+
+        '<div class="scinfo"><b>'+s.name+(me?' · jij':'')+'</b>'+
+          '<div class="scbreak">📅 '+s.appts+' afspraken · ✉ '+s.mails+' demo-mails · doel '+GOAL_APPTS+' afspraken</div>'+
+          '<div class="scbar"><i style="width:'+pct+'%;background:linear-gradient(90deg,'+col+'88,'+col+')"></i></div></div>'+
+        '<div class="scpts"><div class="n" style="color:'+col+'">'+s.pts+'</div><div class="l">punten</div></div></div>';
+    }).join('') || '<div style="color:var(--muted)">Nog geen setters.</div>';
+    document.getElementById('incHead').textContent='🎁 Incentives · '+month;
+    document.getElementById('incList').innerHTML=incentives.length?incentives.map(function(it){
+      return '<div class="incrow"><div class="it"><b>'+it.title+'</b><p>'+it.reward+'</p></div></div>';
+    }).join(''):'<div style="color:var(--muted);font-size:13px">Nog geen incentives ingesteld.</div>';
+    // admin can manage
+    var ia=document.getElementById('incAdmin');
+    if(isAdmin()){
+      ia.innerHTML='<div class="sec-h">Incentives beheren ('+month+')</div>'+
+        incentives.map(function(it){
+          return '<div class="incrow"><input style="flex:1" id="it-'+it.id+'" value="'+it.title.replace(/"/g,'&quot;')+'"><input style="width:170px" id="ir-'+it.id+'" value="'+it.reward.replace(/"/g,'&quot;')+'">'+
+            '<button class="btn-sm green" onclick="saveInc(\''+it.id+'\',this)">Opslaan</button>'+
+            '<button class="btn-sm ghost" onclick="delInc(\''+it.id+'\')">✕</button><span class="saved">✓</span></div>';
+        }).join('')+
+        '<button class="addp" onclick="addInc()">+ Incentive toevoegen</button>'+
+        '<div style="font-size:11.5px;color:var(--muted);margin-top:8px">Pas de incentives elke maand aan; setters zien ze bovenaan hun scorebord.</div>';
+    } else { ia.innerHTML=''; }
+  }
+  function saveInc(id,btn){var it=incentives.find(function(x){return x.id===id;});it.title=document.getElementById('it-'+id).value;it.reward=document.getElementById('ir-'+id).value;var s=btn.parentElement.querySelector('.saved');s.classList.add('show');setTimeout(function(){s.classList.remove('show');},1400);renderScore();}
+  function delInc(id){incentives=incentives.filter(function(x){return x.id!==id;});renderScore();}
+  function addInc(){incentives.push({id:'i'+Date.now(),title:'Nieuwe incentive',reward:'🎁 beloning'});renderScore();}
+
+  document.getElementById('filters').addEventListener('click',function(e){
+    if(!e.target.dataset.f)return;filter=e.target.dataset.f;
+    [].forEach.call(document.querySelectorAll('#filters button'),function(b){b.classList.toggle('active',b===e.target);});
+    render();
+  });
+  (function(){var h=(location.hash||'').slice(1);var target='login';
+    try{
+      if(h==='open'){target='dashboard';setterSession=false;currentUser=adminMember();crmOwner='all';showView('dashboard');}
+      else if(h==='open-setter'){var st=members.find(function(m){return m.role==='setter'&&!m.pending;})||members.find(function(m){return m.role==='setter';});if(st){target='dashboard';setterSession=true;currentUser=st;crmOwner=st.name;showView('dashboard');}else{setterSession=false;currentUser=adminMember();crmOwner='all';showView('dashboard');target='dashboard';}}
+      else{var valid=['dashboard','panel','finder','crm','agenda','tasks','team','scoreboard','pricing','templates','opvolging'];if(valid.indexOf(h)>=0){target=h;setterSession=false;currentUser=adminMember();crmOwner='all';showView(h);}}
+    }catch(e){target='login';try{showView('login');}catch(_){}}
+    try{history.replaceState({n:target},'',location.hash||location.pathname);}catch(e){}
+    if(!document.querySelector('.view.show')){try{showView('login');}catch(_){var lg=document.getElementById('login');if(lg)lg.classList.add('show');}}
+  })();
+</script>
+</body>
+</html>
